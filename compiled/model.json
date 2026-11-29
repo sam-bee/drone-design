@@ -19,7 +19,7 @@
     {
       "id": "rotor",
       "name": "Two-blade rotor",
-      "mesh": "meshes/rotor-db6e26c55a4d.stl",
+      "mesh": "meshes/rotor-57472058500c.stl",
       "position_m": [
         0.0,
         0.0,
