@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#26332f" />
+    <link rel="icon" href="data:," />
+    <title>Design bench</title>
+  </head>
+  <body>
+    <header class="masthead">
+      <span class="brand-mark" aria-hidden="true">⎈</span>
+      <strong>Design bench</strong>
+      <div id="connection" role="status" data-status="pending"><i></i><span>Connecting to CUDA</span></div>
+    </header>
+    <main>
+      <div class="titlebar">
+        <h1 id="model-name">Loading design…</h1>
+        <div class="tools" aria-label="Viewport controls">
+          <button id="grid" type="button" aria-pressed="true" disabled><span aria-hidden="true">▦</span> Grid</button>
+          <button id="frame" type="button" disabled><span class="frame-icon" aria-hidden="true"></span> Frame model</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="viewport" aria-label="3D design viewport">
+          <div id="stage"></div>
+          <div id="viewport-message" role="status">Loading geometry…</div>
+          <div class="view-legend"><span>Perspective</span><span id="grid-scale"></span></div>
+        </section>
+        <aside aria-label="Design inspector">
+          <section>
+            <div class="section-title"><h2>Components</h2><span id="count">—</span></div>
+            <div id="parts"></div>
+          </section>
+          <section id="properties" hidden>
+            <h2>Placement</h2>
+            <div class="coordinates" aria-label="Position in millimetres">
+              <div><span>X</span><b id="x">—</b></div>
+              <div><span>Y</span><b id="y">—</b></div>
+              <div><span>Z</span><b id="z">—</b></div>
+            </div>
+            <div class="caption">World position · mm</div>
+          </section>
+          <section>
+            <h2>Simulation</h2>
+            <dl>
+              <div><dt>Rotor angle</dt><dd><span id="angle">—</span> <small>°</small></dd></div>
+              <div><dt>Elapsed</dt><dd><span id="elapsed">—</span> <small>s</small></dd></div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+      <footer><span>Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Right-drag to pan</span><span>+Z up</span></footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

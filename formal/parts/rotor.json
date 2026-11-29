@@ -1,0 +1,16 @@
+{
+  "type": "part",
+  "id": "rotor",
+  "name": "Two-blade rotor",
+  "cad": "rotor.scad",
+  "parameters_mm": {
+    "span_mm": 80,
+    "chord_mm": 8,
+    "hub_diameter_mm": 10,
+    "bore_diameter_mm": 3,
+    "thickness_mm": 2
+  },
+  "anchors_mm": {
+    "underside": [0, 0, 0]
+  }
+}
