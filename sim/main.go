@@ -1,11 +1,5 @@
 package main
 
-/*
-#cgo LDFLAGS: -L/app -lrotor -Wl,-rpath,/app
-const char* step(double speed_rad_s, double dt_s, double* angle_rad);
-*/
-import "C"
-
 import (
 	"encoding/json"
 	"fmt"
@@ -19,19 +13,6 @@ import (
 )
 
 const socket = "/run/rotor/state.sock"
-
-type modelNode struct {
-	ID   string `json:"id"`
-	Spin *struct {
-		Speed *float64 `json:"speed_rad_s"`
-	} `json:"spin"`
-}
-
-type state struct {
-	ID    string  `json:"id"`
-	Time  float64 `json:"time_s"`
-	Angle float64 `json:"angle_rad"`
-}
 
 func run() error {
 	data, err := os.ReadFile("/compiled/model.json")
@@ -48,35 +29,21 @@ func run() error {
 		return fmt.Errorf("model is missing its nodes array")
 	}
 
-	var spinning *modelNode
-	var speed float64
-	for i := range model.Nodes {
-		node := &model.Nodes[i]
-		if node.Spin == nil {
-			continue
-		}
-		if spinning != nil {
-			return fmt.Errorf("the simulator supports one rotating component per design")
-		}
-		if node.ID == "" || node.Spin.Speed == nil {
-			return fmt.Errorf("rotating component requires id and speed_rad_s")
-		}
-		spinning, speed = node, *node.Spin.Speed
+	sim, err := newSimulation(model.Nodes)
+	if err != nil {
+		return err
 	}
-
+	defer sim.close()
 	started := time.Now()
 	previous := started
-	var current atomic.Pointer[state]
+	var current atomic.Value
 	sample := func(now time.Time) error {
-		var angle C.double
-		if msg := C.step(C.double(speed), C.double(now.Sub(previous).Seconds()), &angle); msg != nil {
-			return fmt.Errorf("CUDA rotor step failed: %s", C.GoString(msg))
+		states, err := sim.step(now.Sub(previous).Seconds(), now.Sub(started).Seconds())
+		if err == nil {
+			current.Store(states)
+			previous = now
 		}
-		previous = now
-		if spinning != nil {
-			current.Store(&state{spinning.ID, now.Sub(started).Seconds(), float64(angle)})
-		}
-		return nil
+		return err
 	}
 	if err := sample(started); err != nil {
 		return err
@@ -104,14 +71,19 @@ func run() error {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
-		if err := json.NewEncoder(w).Encode(current.Load()); err != nil {
+		states := current.Load().([]state)
+		var response any = states
+		if len(states) == 1 {
+			response = states[0] // Preserve the original single-part response.
+		}
+		if err := json.NewEncoder(w).Encode(response); err != nil {
 			log.Print(err)
 		}
 	})
 	log.Printf("CUDA simulator ready at %s", socket)
 	server := &http.Server{Handler: handler}
 	defer server.Close()
-	if spinning == nil {
+	if len(sim.nodes) == 0 {
 		return server.Serve(listener)
 	}
 	stopped := make(chan error, 1)

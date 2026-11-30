@@ -50,7 +50,7 @@ async function start() {
 
   const loader = new STLLoader()
   const geometryCache = new Map<string, Promise<THREE.BufferGeometry>>()
-  const joints = new Map<string, { object: THREE.Group; axis: THREE.Vector3 }>()
+  const joints = new Map<string, { object: THREE.Group; axis: THREE.Vector3; readout: HTMLElement }>()
   const parts = await Promise.all(model.nodes.map(async part => {
     let geometry = geometryCache.get(part.mesh)
     if (!geometry) {
@@ -71,7 +71,9 @@ async function start() {
       mesh.position.copy(joint.position).negate()
       joint.add(mesh)
       instance.add(joint)
-      joints.set(part.id, { object: joint, axis: new THREE.Vector3(...part.spin.axis).normalize() })
+      const readout = document.createElement('dd')
+      readout.textContent = '—'
+      joints.set(part.id, { object: joint, axis: new THREE.Vector3(...part.spin.axis).normalize(), readout })
     } else {
       instance.add(mesh)
     }
@@ -153,6 +155,14 @@ async function start() {
 
   element('count').textContent = String(parts.length)
   const buttons = parts.map(({ part, colour }) => {
+    const joint = joints.get(part.id)
+    if (joint) {
+      const row = document.createElement('div')
+      const label = document.createElement('dt')
+      label.textContent = part.name || part.id
+      row.append(label, joint.readout)
+      element('angles').appendChild(row)
+    }
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'part'
@@ -187,24 +197,27 @@ async function start() {
     try {
       const result = await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(1800) })
       if (!result.ok) throw new Error('Simulator offline')
-      const state: State | null = await result.json()
-      if (state === null && joints.size === 0) {
+      const payload: State | State[] | null = await result.json()
+      const states = payload === null ? [] : Array.isArray(payload) ? payload : [payload]
+      const byId = new Map(states.map(state => [state.id, state]))
+      if (payload === null && joints.size === 0) {
         connection('static', 'Static design')
         delay = 1000
+      } else if (!states.length || states.length !== joints.size || byId.size !== joints.size ||
+          states.some(s => !joints.has(s.id) || !Number.isFinite(s.angle_rad) || !Number.isFinite(s.time_s))) {
+        connection('pending', 'Model and simulator differ')
+        delay = 1000
       } else {
-        const joint = state && joints.get(state.id)
-        if (!joint || !state || !Number.isFinite(state.angle_rad) || !Number.isFinite(state.time_s)) {
-          connection('pending', 'Model and simulator differ')
-          delay = 1000
-        } else {
-          joint.object.quaternion.setFromAxisAngle(joint.axis, state.angle_rad)
-          const degrees = THREE.MathUtils.radToDeg(state.angle_rad)
+        for (const [id, joint] of joints) {
+          const { angle_rad } = byId.get(id)!
+          joint.object.quaternion.setFromAxisAngle(joint.axis, angle_rad)
+          const degrees = THREE.MathUtils.radToDeg(angle_rad)
           const tenths = THREE.MathUtils.euclideanModulo(Math.round(degrees * 10), 3600)
-          element('angle').textContent = (tenths / 10).toFixed(1)
-          element('elapsed').textContent = state.time_s.toFixed(1)
-          connection('live', 'CUDA connected')
-          render()
+          joint.readout.textContent = (tenths / 10).toFixed(1) + '°'
         }
+        element('elapsed').textContent = states[0].time_s.toFixed(1)
+        connection('live', 'CUDA connected')
+        render()
       }
     } catch {
       connection('offline', 'CUDA disconnected')

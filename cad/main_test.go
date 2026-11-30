@@ -113,6 +113,26 @@ func TestClearanceFollowsRotatedMount(t *testing.T) {
 	near(t, shaft, 0.017, 1e-7)
 }
 
+func TestOpposedPropellers(t *testing.T) {
+	b := fixture(t)
+	nodes := b.compile(t, filepath.Join(filepath.Dir(b.source), "opposed-propellers.json"))
+	if len(nodes) != 3 || nodes[0].ID != "shaft" || nodes[0].Spin != nil {
+		t.Fatalf("expected a stationary shaft and two propellers, got %+v", nodes)
+	}
+	for i, want := range []struct {
+		id       string
+		x, speed float64
+	}{{"left", 0.002, -2}, {"right", 0.058, 1}} {
+		n := nodes[i+1]
+		if n.ID != want.id || n.Spin == nil {
+			t.Fatalf("missing spinning propeller %q: %+v", want.id, n)
+		}
+		near(t, n.Position[0], want.x, 1e-9)
+		axis := n.Spin.Axis.rotated(n.Rotation)
+		near(t, axis[0]*n.Spin.Speed, want.speed, 1e-9)
+	}
+}
+
 func TestStandaloneAndRepeatedParts(t *testing.T) {
 	b := fixture(t)
 	rotor := b.compile(t, b.rotor)[0]
@@ -252,7 +272,7 @@ func TestInvalidDesignPreservesManifest(t *testing.T) {
 		change        func([]any)
 	}{
 		{"bad anchor", `unknown anchor "missing_shaft"`, func(items []any) { items[1].(map[string]any)["attach"].(map[string]any)["anchor"] = "missing_shaft" }},
-		{"two rotors", `remove spin from either "mount" or "rotor"`, func(items []any) { items[0].(map[string]any)["spin"] = items[1].(map[string]any)["spin"] }},
+		{"bad spin axis", "spin.axis: expected a unit vector", func(items []any) { items[1].(map[string]any)["spin"].(map[string]any)["axis"] = vec{} }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b := fixture(t)

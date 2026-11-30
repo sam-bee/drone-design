@@ -1,17 +1,27 @@
 #include <cuda_runtime.h>
+#include "motion.h"
 
-__device__ double rotor_angle_rad = 0.0;
-
-__global__ void advance_rotor(double speed_rad_s, double dt_s) {
-    rotor_angle_rad += speed_rad_s * dt_s;
+static const char* message(cudaError_t result) {
+    return result == cudaSuccess ? nullptr : cudaGetErrorString(result);
 }
 
-// The simulator supplies elapsed time and reads the angle back after the kernel finishes.
-extern "C" const char* step(double speed_rad_s, double dt_s, double* angle_rad) {
-    advance_rotor<<<1, 1>>>(speed_rad_s, dt_s);
-    cudaError_t error = cudaGetLastError();
-    if (error == cudaSuccess) {
-        error = cudaMemcpyFromSymbol(angle_rad, rotor_angle_rad, sizeof(double));
+const char* allocate_motion(Motion** motions, size_t count) {
+    if (count == 0) return nullptr;
+    return message(cudaMallocManaged(motions, count * sizeof(Motion)));
+}
+
+void free_motion(Motion* motions) {
+    cudaFree(motions);
+}
+
+__global__ void advance(Motion* motions, size_t count, double dt_s) {
+    for (size_t i = threadIdx.x; i < count; i += blockDim.x) {
+        motions[i].angle += motions[i].speed * dt_s;
     }
-    return error == cudaSuccess ? nullptr : cudaGetErrorString(error);
+}
+
+const char* step(Motion* motions, size_t count, double dt_s) {
+    advance<<<1, 128>>>(motions, count, dt_s);
+    cudaError_t result = cudaGetLastError();
+    return message(result == cudaSuccess ? cudaDeviceSynchronize() : result);
 }

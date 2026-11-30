@@ -120,7 +120,6 @@ func buildScene(source, staging string) (scene, error) {
 	model := scene{Name: name}
 	parts := make(map[string]part)
 	placed := make(map[string]placement)
-	spinning := ""
 	for _, spec := range specs {
 		if !identifier.MatchString(spec.ID) || strings.TrimSpace(spec.Part) == "" {
 			return scene{}, fmt.Errorf("invalid instance id or part path: %q", spec.ID)
@@ -156,9 +155,6 @@ func buildScene(source, staging string) (scene, error) {
 			n.Name = *spec.Name
 		}
 		if spec.Spin != nil {
-			if spinning != "" {
-				return scene{}, fmt.Errorf("remove spin from either %q or %q", spinning, spec.ID)
-			}
 			var spin spinSpec
 			if err := decodeObject(spec.Spin, &spin); err != nil {
 				return scene{}, fmt.Errorf("spin: %w", err)
@@ -168,7 +164,6 @@ func buildScene(source, staging string) (scene, error) {
 				return scene{}, fmt.Errorf("spin.axis: expected a unit vector")
 			}
 			n.Spin = &spinState{spin.Axis, spin.Pivot.metres(), spin.Speed}
-			spinning = spec.ID
 		}
 		placed[spec.ID] = pose
 		model.Nodes = append(model.Nodes, n)
@@ -233,7 +228,7 @@ func compileDesign(source, output string) error {
 func main() {
 	flag.Usage = func() { fmt.Fprintln(flag.CommandLine.Output(), "Usage: compile-design [source [output]]") }
 	flag.Parse()
-	source, output := "formal/rotor-bench.json", "compiled"
+	source, output := "formal/opposed-propellers.json", "compiled"
 	if flag.NArg() > 2 {
 		flag.Usage()
 		os.Exit(2)

@@ -1,0 +1,26 @@
+{
+  "type": "assembly",
+  "name": "Opposed propellers",
+  "instances": [
+    {
+      "id": "shaft",
+      "part": "parts/shaft.json",
+      "rotation_deg": [0, 90, 0]
+    },
+    {
+      "id": "left",
+      "name": "Left propeller",
+      "part": "parts/rotor.json",
+      "rotation_deg": [0, -90, 0],
+      "attach": { "parent": "shaft", "anchor": "start", "own_anchor": "hub_face", "gap_mm": 0 },
+      "spin": { "axis": [0, 0, -1], "pivot_mm": [0, 0, 0], "speed_rad_s": -2 }
+    },
+    {
+      "id": "right",
+      "name": "Right propeller",
+      "part": "parts/rotor.json",
+      "attach": { "parent": "shaft", "anchor": "end", "own_anchor": "hub_face", "gap_mm": 0 },
+      "spin": { "axis": [0, 0, 1], "pivot_mm": [0, 0, 0], "speed_rad_s": 1 }
+    }
+  ]
+}

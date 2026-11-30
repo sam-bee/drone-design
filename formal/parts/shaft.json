@@ -1,0 +1,8 @@
+{
+  "type": "part",
+  "id": "shaft",
+  "name": "Shaft",
+  "cad": "shaft.scad",
+  "parameters_mm": { "length_mm": 60, "diameter_mm": 2.8 },
+  "anchors_mm": { "start": [0, 0, 0], "end": [0, 0, "length_mm"] }
+}

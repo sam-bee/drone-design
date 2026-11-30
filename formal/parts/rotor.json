@@ -12,6 +12,7 @@
     "thickness_mm": 2
   },
   "anchors_mm": {
-    "underside": [0, 0, 0]
+    "underside": [0, 0, 0],
+    "hub_face": [0, 0, "thickness_mm"]
   }
 }
