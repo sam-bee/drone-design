@@ -3,60 +3,29 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import './style.css'
 
-type Triple = [number, number, number]
-interface Part {
-  id: string
-  name: string
-  mesh: string
-  position_m: Triple
-  rotation_deg: Triple
-}
-interface Model { name: string; nodes: Part[] }
-
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
 }
 
 async function start() {
-  const response = await fetch('/compiled/model.json', { cache: 'no-store' })
-  if (!response.ok) throw new Error('Compile a design with make design, then reload.')
-  const model: Model = await response.json()
-  if (!model.nodes?.length) throw new Error('The compiled design has no components.')
-  element('model-name').textContent = model.name
-  document.title = model.name + ' · Design bench'
+  const geometry = await new STLLoader().loadAsync('/compiled/model.stl')
 
   const stage = element('stage')
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   stage.appendChild(renderer.domElement)
-  renderer.domElement.setAttribute('aria-label', model.name + ' in 3D')
+  renderer.domElement.setAttribute('aria-label', '3D model')
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0xe5eae5)
   const camera = new THREE.PerspectiveCamera(35, 1, .0001, 100)
   camera.up.set(0, 0, 1)
   const controls = new OrbitControls(camera, renderer.domElement)
-  const assembly = new THREE.Group()
-  scene.add(assembly)
   const render = () => renderer.render(scene, camera)
+  const material = new THREE.MeshStandardMaterial({ color: '#647c80', roughness: .64, metalness: .12 })
+  const mesh = new THREE.Mesh(geometry, material)
+  scene.add(mesh)
 
-  const loader = new STLLoader()
-  const geometryCache = new Map<string, Promise<THREE.BufferGeometry>>()
-  const parts = await Promise.all(model.nodes.map(async part => {
-    let geometry = geometryCache.get(part.mesh)
-    if (!geometry) {
-      geometry = loader.loadAsync('/compiled/' + part.mesh)
-      geometryCache.set(part.mesh, geometry)
-    }
-    const colour = '#647c80'
-    const material = new THREE.MeshStandardMaterial({ color: colour, roughness: .64, metalness: .12 })
-    const mesh = new THREE.Mesh(await geometry, material)
-    mesh.position.fromArray(part.position_m)
-    mesh.rotation.set(...part.rotation_deg.map(THREE.MathUtils.degToRad) as Triple, 'XYZ')
-    assembly.add(mesh)
-    return { part, colour, material }
-  }))
-
-  const bounds = new THREE.Box3().setFromObject(assembly)
+  const bounds = new THREE.Box3().setFromObject(mesh)
   const centre = bounds.getCenter(new THREE.Vector3())
   const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius
   if (!(radius > 0)) throw new Error('The model has no measurable extent.')
@@ -69,7 +38,7 @@ async function start() {
   scene.add(key, key.target)
 
   // Choose grid spacing in a 1, 2, 5 sequence at the scale of this design.
-  const idealStep = radius * 1000 / 6
+  const idealStep = radius / 6
   const magnitude = 10 ** Math.floor(Math.log10(idealStep))
   const stepMm = ([1, 2, 5, 10].find(value => value * magnitude >= idealStep) ?? 10) * magnitude
   const tile = document.createElement('canvas')
@@ -85,10 +54,9 @@ async function start() {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.repeat.set(120, 120)
   texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8)
-  const stepM = stepMm / 1000
-  const grid = new THREE.Mesh(new THREE.PlaneGeometry(stepM * 120, stepM * 120),
+  const grid = new THREE.Mesh(new THREE.PlaneGeometry(stepMm * 120, stepMm * 120),
     new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
-  grid.position.set(Math.round(centre.x / stepM) * stepM, Math.round(centre.y / stepM) * stepM, floorZ)
+  grid.position.set(Math.round(centre.x / stepMm) * stepMm, Math.round(centre.y / stepMm) * stepMm, floorZ)
   scene.add(grid)
   element('grid-scale').textContent = stepMm + ' mm grid'
 
@@ -129,35 +97,6 @@ async function start() {
     render()
   }
 
-  element('count').textContent = String(parts.length)
-  const buttons = parts.map(({ part, colour }) => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'part'
-    const swatch = document.createElement('i')
-    swatch.style.backgroundColor = colour
-    const label = document.createElement('span')
-    label.textContent = part.name || part.id
-    button.title = part.id
-    button.append(swatch, label)
-    element('parts').appendChild(button)
-    return button
-  })
-  function select(index: number) {
-    const { part } = parts[index]
-    parts.forEach(({ material }, i) => {
-      buttons[i].setAttribute('aria-pressed', String(i === index))
-      material.emissive.setHex(i === index ? 0x0e1610 : 0)
-    })
-    const axes = ['x', 'y', 'z']
-    axes.forEach((axis, i) => {
-      element(axis).textContent = String(Number((part.position_m[i] * 1000).toFixed(3)))
-    })
-    element('properties').hidden = false
-    render()
-  }
-  buttons.forEach((button, i) => button.onclick = () => select(i))
-  select(0)
   element('viewport-message').hidden = true
 }
 

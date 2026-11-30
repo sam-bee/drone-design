@@ -19,9 +19,7 @@ body { margin: 0; }
 .brand-mark { font-family: system-ui, sans-serif; font-size: 27px; color: #c1db95; line-height: 1; }
 main { max-width: 1980px; margin: 0 auto; padding: 22px clamp(16px, 3.5vw, 62px) 12px; }
 .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
-h1, h2 { margin: 0; }
-h1 { font-size: clamp(31px, 3.1vw, 52px); line-height: 1.12; font-weight: 600; letter-spacing: -.045em; }
-h2 { font-size: 17px; line-height: 1.3; font-weight: 600; }
+h1 { margin: 0; font-size: clamp(31px, 3.1vw, 52px); line-height: 1.12; font-weight: 600; letter-spacing: -.045em; }
 .tools { display: flex; gap: 6px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid #497460; outline-offset: 2px; }
@@ -30,31 +28,13 @@ button:disabled { cursor: default; opacity: .55; }
 .tools button span { font: 18px/1 system-ui, sans-serif; }
 .frame-icon { width: 13px; height: 13px; border: 1px dashed currentColor; border-radius: 2px; }
 .tools button:hover, .tools button[aria-pressed="true"] { background: #e3e8de; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(235px, 22%, 330px); height: calc(100dvh - 192px); min-height: 380px; border: 1px solid #bfc9bf; border-radius: 7px; overflow: hidden; }
-.viewport { position: relative; min-width: 0; min-height: 0; background: #e5eae5; }
+.viewport { position: relative; background: #e5eae5; height: calc(100dvh - 192px); min-height: 380px; border: 1px solid #bfc9bf; border-radius: 7px; overflow: hidden; }
 #stage { position: absolute; inset: 0; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #viewport-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 83%; text-align: center; padding: 10px 16px; background: #f7f8f4; border: 1px solid var(--line); border-radius: 5px; }
 .view-legend { display: flex; gap: 10px; align-items: center; position: absolute; bottom: 12px; left: 12px; pointer-events: none; color: #415447; font: 11px/1.4 var(--mono); }
 .view-legend span { background: #f5f7f2e8; border: 1px solid #d1d9ce; border-radius: 3px; padding: 3px 6px; }
 .view-legend span:empty { display: none; }
-aside { background: #fdfefa; border-left: 1px solid var(--line); overflow: auto; }
-aside section { padding: 19px 20px; border-bottom: 1px solid var(--line); }
-aside section:last-child { border-bottom: 0; }
-.section-title { display: flex; align-items: center; justify-content: space-between; }
-#count, .caption { color: var(--muted); }
-#count { font: 12px var(--mono); }
-#parts { display: grid; gap: 2px; margin: 10px -8px -7px; }
-.part { display: flex; align-items: center; text-align: left; gap: 9px; width: 100%; padding: 9px 8px; background: transparent; border: 1px solid transparent; border-radius: 4px; font-weight: 500; }
-.part[aria-pressed="true"], .part:hover { background: #edf1e9; }
-.part[aria-pressed="true"] { border-color: #d7ded2; }
-.part i { display: block; width: 10px; height: 10px; flex: 0 0 auto; border-radius: 2px; }
-.part span { overflow-wrap: anywhere; }
-.coordinates { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin: 12px 0 6px; }
-.coordinates div { background: #f1f4ed; padding: 7px 5px; min-width: 0; border-radius: 3px; display: flex; align-items: center; justify-content: space-between; gap: 3px; font: 12px var(--mono); }
-.coordinates span { color: var(--muted); }
-.coordinates b { font-weight: 500; overflow-wrap: anywhere; }
-.caption { font-size: 13px; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; color: var(--muted); font-size: 13px; }
 footer b { margin: 0 3px; font-weight: 500; }
 footer span:last-child { font-family: var(--mono); }
@@ -62,9 +42,6 @@ footer span:last-child { font-family: var(--mono); }
   main { padding-top: 16px; }
   .titlebar { flex-wrap: wrap; margin-bottom: 12px; }
   .tools button { padding: 6px 8px; }
-  .workspace { grid-template-columns: 1fr; height: auto; }
-  .viewport { min-height: clamp(320px, 52dvh, 580px); }
-  aside { border-left: 0; border-top: 1px solid var(--line); }
-  aside section { padding: 15px; }
+  .viewport { height: clamp(320px, 52dvh, 580px); }
   footer { align-items: flex-start; }
 }

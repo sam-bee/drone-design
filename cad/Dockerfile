@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openscad nodejs \
+    && apt-get install -y --no-install-recommends openscad \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
-ENTRYPOINT ["node", "/workspace/cad/compile.mjs"]
+ENTRYPOINT ["openscad", "--hardwarnings", "--export-format", "asciistl"]
