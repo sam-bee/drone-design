@@ -48,7 +48,7 @@ large numbers of CLI flags or config settings that aren't yet being used or vari
 
 ## Docker Guidelines
 
-Docker compose port binding **must** use loopback IP address constraints. (E.g. `127.0.0.1:9080:9080`.)
+Docker compose port binding **must** use loopback IP address constraints. (E.g. `127.0.0.1:8090:8090`.)
 
 In general, most of the output should be in version control. Agents may use a Postgresql database and Docker volume
 mount, if desired, but this should not be where the specs for the drone are stored. A database would be more appropriate
@@ -93,7 +93,7 @@ We do not need a backup branch to preserve a copy of a feature before it was reb
 ## Containers and Tools
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
-- `web` serves the compiled model and the Three.js viewer on `127.0.0.1:9080` using Nginx.
+- `web` serves the viewer and compiled model on container port `8090`. Compose publishes it on `127.0.0.1` at `DRONE_DESIGN_WEB_PORT` from `.env` (default `8090`).
 - For the [Playwright CLI skill](.agents/skills/playwright-cli/SKILL.md), run `make playwright` to start the viewer and open a developer shell.
-  Run `playwright-cli open http://127.0.0.1:9080` in that shell, then use the same shell for subsequent commands.
-  Both containers share the Linux host network. Screenshots saved under `/workspace` appear in your checkout.
+  Run `playwright-cli open "http://127.0.0.1:${DRONE_DESIGN_WEB_PORT}"` in that shell, then use the same shell for subsequent commands.
+  Playwright uses the Linux host network to reach the published port. Screenshots saved under `/workspace` appear in your checkout.

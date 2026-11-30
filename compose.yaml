@@ -14,8 +14,8 @@ services:
   web:
     image: drone-design-web:local
     build: ./web
-    # nginx binds only 127.0.0.1:9080; this also works with a VPN-routed Docker bridge.
-    network_mode: host
+    ports:
+      - "127.0.0.1:${DRONE_DESIGN_WEB_PORT:-8090}:8090"
     volumes:
       - ./compiled:/compiled:ro
 
@@ -25,6 +25,8 @@ services:
     build: ./playwright
     init: true
     network_mode: host
+    environment:
+      DRONE_DESIGN_WEB_PORT: ${DRONE_DESIGN_WEB_PORT:-8090}
     shm_size: 1gb
     volumes:
       - .:/workspace

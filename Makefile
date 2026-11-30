@@ -21,6 +21,11 @@ design:
 build:
 	$(BAKE) cad web
 
+up down design build: | .env
+
+.env: | .env.example
+	cp -n .env.example $@
+
 test: design
 	docker compose run --rm --pull never --entrypoint awk cad -f cad/test-cube.awk compiled/model.stl
 
