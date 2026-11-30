@@ -1,4 +1,4 @@
-.PHONY: up down design build test rebuild rebiuld
+.PHONY: up down design build test rebuild
 
 up:
 	docker compose up -d --build --pull never --remove-orphans
@@ -7,8 +7,6 @@ rebuild:
 	git pull --ff-only
 	$(MAKE) design
 	docker compose up -d --build --pull never --remove-orphans --force-recreate web
-
-rebiuld: rebuild
 
 down:
 	docker compose down --remove-orphans
