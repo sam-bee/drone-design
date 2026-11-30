@@ -31,6 +31,8 @@ For larger commits, bullet points may be better to communicate everything that h
 The commit history should be strictly tree-like at all times. Rebasing, fast-forward pulling, force-with-lease pushing,
 and other such techniques are explicitly encouraged. Never create a merge commit in the version control history.
 
+Branch names do not need to be prepended with things like `feature/` or `docs/`. Just use a simple branch name.
+
 ## Test Automation
 
 The primary purposes of tests are:
