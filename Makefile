@@ -4,8 +4,6 @@ up:
 	docker compose up -d --build --pull never --remove-orphans
 
 rebuild:
-	git pull --ff-only
-	$(MAKE) design
 	docker compose up -d --build --pull never --remove-orphans --force-recreate web
 
 down:
