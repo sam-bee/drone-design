@@ -42,8 +42,8 @@ If a test doesn't do one of these things, we probably don't need it.
 
 ## CUDA Guidelines
 
-CUDA code in particular does not need to be 'flexible'. Do not add support for other CUDA CC levels beyond what is being
-used. Do not add support for variable VRAM availability unless specifically directed by the operator. We do not need
+Use the [CUDA hardware requirements](docs/simulator/requirements.md#cuda-hardware-requirements) for supported GPUs and build targets.
+Do not add support for variable VRAM availability unless specifically directed by the operator. We do not need
 large numbers of CLI flags or config settings that aren't yet being used or varied.
 
 ## Docker Guidelines
