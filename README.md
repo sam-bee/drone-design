@@ -1,25 +1,17 @@
 # Drone design
 
-A small CAD and CUDA workbench. OpenSCAD builds the geometry from reviewed design files. The included bench has a stationary mount and a two-blade rotor. Three.js draws both parts and rotates the rotor to the angle reported by CUDA.
+A static CAD workbench. OpenSCAD builds the geometry, and a small JavaScript compiler publishes meshes and their placements. The Three.js viewer opens on a 20 mm cube.
 
 ## Run the bench
 
-The bench runs on Linux with Docker Compose, Buildx, Make, and an NVIDIA driver with GPU access configured for Docker. The simulator targets the development machine's RTX 5050 Laptop GPU (compute capability 12.0). The toolchain is in the containers.
-
-Run `make up`, then open [the workbench](http://127.0.0.1:9080). Drag to orbit and scroll to zoom. The example has compiled meshes checked in, so you can open it on the first run. Use `make down` to stop the workbench.
+On Linux with Docker Compose, Buildx and Make, run `make up` and open [the workbench](http://127.0.0.1:9080). The cube mesh is checked in. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop the viewer.
 
 ## Change a design
 
-1. Edit a file in [designs/parts/](designs/parts/) to describe a shape, dimension, or mounting feature. Edit [designs/assemblies/](designs/assemblies/) to change which parts are present, how they fit, or which part turns.
-2. Give Codex, Gemini, or another coding agent this request, substituting the path you edited. **“Read `designs/AGENTS.md` and interpret my changes to `designs/assemblies/rotor-bench.md`. Show me the formal design diff.”** The agent can follow references to other parts.
-3. Review the changes in [formal/](formal/). Run `make design` to compile the bench and reload the browser. If the simulator is running, the command restarts it with the new design.
+1. Edit the design notes under [parts](designs/parts/) or [assemblies](designs/assemblies/).
+2. Ask a coding agent to read [the design instructions](designs/AGENTS.md), interpret the edited notes, and show the formal design diff.
+3. Review the [formal design](formal/), run `make design`, and reload the viewer.
 
-Try changing the rotor clearance from 2 mm to 3 mm. The formal edit should change one clearance. After compilation the rotor should sit 1 mm higher and still turn about the shaft.
+The default design is the [cube](formal/parts/cube.json). To inspect the earlier rotor assembly at rest, run `make design DESIGN=formal/rotor-bench.json`. Run `make design` again to restore the cube. Run `make test` for the CAD checks.
 
-To view just the rotor, run `make design DESIGN=formal/parts/rotor.json` and reload the browser. Run `make design` again to return to the assembled bench.
-
-## Work on the simulation
-
-The first model prescribes an angular speed. Open [sim/rotor.cu](sim/rotor.cu) to work on the GPU update. The browser reads the latest angle from `/state`; stopping the `sim` service freezes the rotor while the camera stays usable. Run `make up` after editing CUDA or frontend source to rebuild the images.
-
-The proposed [aerodynamics and flight physics requirements](docs/simulator/requirements.md) describe the design experiments, source research and validation cases for extending this bench.
+The [aerodynamics and flight physics requirements](docs/simulator/requirements.md) describe proposed experiments and validation cases for a future simulator.

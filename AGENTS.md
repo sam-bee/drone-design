@@ -11,8 +11,7 @@ When an operator asks you to **interpret a design**, read [designs/AGENTS.md](de
 to translate the operator's Markdown into an update to the formal design.
 
 Keep example-specific names and dimensions in the design files, their acceptance tests, and the configuration that
-selects a design. Give the workbench a stable application title and write the compiler and simulator against the model
-format.
+selects a design. Give the workbench a stable application title and write the compiler and viewer against the model format.
 
 ## Version Control
 
@@ -64,7 +63,7 @@ There are some (mostly reactive) notes here, to guide how agents do development.
 
 ### Use of on-host implementations
 
-This is a CUDA project. Agents should **not** be creating a parallel on-host C++ implementation of anything that doesn't
+For future CUDA simulation work, agents should **not** be creating a parallel on-host C++ implementation of anything that doesn't
 actually need to run on-host. We are **not** writing a project that works if a GPU is unavailable. Use of C++, or
 on-host tests of C++, should be reserved for code that is primarily supposed to be running on-host. On-device CUDA
 kernels do not need raw C++ equivalents, and we do not need tests to ensure that kernels work on-host.
@@ -94,6 +93,4 @@ We do not need a backup branch to preserve a copy of a feature before it was reb
 ## Containers and Tools
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
-- `sim` builds and runs the CUDA motion simulator with NVIDIA GPU passthrough.
-- `web` builds the Three.js frontend. Nginx listens on `127.0.0.1:9080` in the Linux host network namespace and proxies
-  `/state` to `sim` over a private Unix socket. The simulator has its own isolated network namespace.
+- `web` serves the compiled model and the Three.js viewer on `127.0.0.1:9080` using Nginx.

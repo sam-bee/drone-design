@@ -11,22 +11,6 @@ services:
       - ./formal:/workspace/formal:ro
       - ./compiled:/workspace/compiled
 
-  sim:
-    image: drone-design-sim:local
-    build: ./sim
-    init: true
-    network_mode: none
-    volumes:
-      - ./compiled:/compiled:ro
-      - state-socket:/run/rotor
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-
   web:
     image: drone-design-web:local
     build: ./web
@@ -34,7 +18,3 @@ services:
     network_mode: host
     volumes:
       - ./compiled:/compiled:ro
-      - state-socket:/run/rotor:ro
-
-volumes:
-  state-socket:

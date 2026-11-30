@@ -1,48 +1,20 @@
 {
-  "name": "Rotor bench",
+  "name": "Cube",
   "nodes": [
     {
-      "id": "mount",
-      "name": "Bench mount",
-      "mesh": "meshes/mount-19d1a186e07a.stl",
+      "id": "cube",
+      "name": "Cube",
+      "mesh": "meshes/cube-57d3f51976b7.stl",
       "position_m": [
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0
       ],
       "rotation_deg": [
         0,
         0,
         0
       ]
-    },
-    {
-      "id": "rotor",
-      "name": "Two-blade rotor",
-      "mesh": "meshes/rotor-db6e26c55a4d.stl",
-      "position_m": [
-        0.0,
-        0.0,
-        0.01
-      ],
-      "rotation_deg": [
-        0,
-        0,
-        0
-      ],
-      "spin": {
-        "axis": [
-          0,
-          0,
-          1
-        ],
-        "pivot_m": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "speed_rad_s": 1
-      }
     }
   ]
 }

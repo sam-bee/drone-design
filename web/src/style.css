@@ -17,10 +17,6 @@ body { margin: 0; }
 .masthead { height: 58px; display: flex; align-items: center; gap: 11px; padding: 0 clamp(16px, 3.5vw, 62px); background: #26332f; color: #f6f8ef; }
 .masthead strong { font-weight: 600; font-size: 20px; letter-spacing: -.025em; }
 .brand-mark { font-family: system-ui, sans-serif; font-size: 27px; color: #c1db95; line-height: 1; }
-#connection { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-#connection i { width: 8px; height: 8px; border-radius: 50%; background: #dba86f; }
-#connection[data-status="live"] i { background: #c1db95; }
-#connection[data-status="static"] i { background: #a3b8c3; }
 main { max-width: 1980px; margin: 0 auto; padding: 22px clamp(16px, 3.5vw, 62px) 12px; }
 .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
 h1, h2 { margin: 0; }
@@ -46,7 +42,7 @@ aside { background: #fdfefa; border-left: 1px solid var(--line); overflow: auto;
 aside section { padding: 19px 20px; border-bottom: 1px solid var(--line); }
 aside section:last-child { border-bottom: 0; }
 .section-title { display: flex; align-items: center; justify-content: space-between; }
-#count, .caption, small { color: var(--muted); }
+#count, .caption { color: var(--muted); }
 #count { font: 12px var(--mono); }
 #parts { display: grid; gap: 2px; margin: 10px -8px -7px; }
 .part { display: flex; align-items: center; text-align: left; gap: 9px; width: 100%; padding: 9px 8px; background: transparent; border: 1px solid transparent; border-radius: 4px; font-weight: 500; }
@@ -59,10 +55,6 @@ aside section:last-child { border-bottom: 0; }
 .coordinates span { color: var(--muted); }
 .coordinates b { font-weight: 500; overflow-wrap: anywhere; }
 .caption { font-size: 13px; }
-dl { margin: 10px 0 0; }
-dl div { display: flex; align-items: baseline; justify-content: space-between; padding: 5px 0; }
-dt { color: var(--muted); font-size: 14px; }
-dd { font: 15px var(--mono); margin: 0; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; color: var(--muted); font-size: 13px; }
 footer b { margin: 0 3px; font-weight: 500; }
 footer span:last-child { font-family: var(--mono); }

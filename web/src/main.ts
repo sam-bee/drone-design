@@ -10,20 +10,11 @@ interface Part {
   mesh: string
   position_m: Triple
   rotation_deg: Triple
-  spin?: { axis: Triple; pivot_m: Triple; speed_rad_s: number }
 }
 interface Model { name: string; nodes: Part[] }
-interface State { id: string; angle_rad: number; time_s: number }
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
-}
-
-function connection(status: string, label: string) {
-  const badge = element('connection')
-  if (badge.dataset.status === status && badge.lastElementChild?.textContent === label) return
-  badge.dataset.status = status
-  badge.lastElementChild!.textContent = label
 }
 
 async function start() {
@@ -50,31 +41,18 @@ async function start() {
 
   const loader = new STLLoader()
   const geometryCache = new Map<string, Promise<THREE.BufferGeometry>>()
-  const joints = new Map<string, { object: THREE.Group; axis: THREE.Vector3 }>()
   const parts = await Promise.all(model.nodes.map(async part => {
     let geometry = geometryCache.get(part.mesh)
     if (!geometry) {
       geometry = loader.loadAsync('/compiled/' + part.mesh)
       geometryCache.set(part.mesh, geometry)
     }
-    const colour = part.spin ? '#db713f' : '#647c80'
+    const colour = '#647c80'
     const material = new THREE.MeshStandardMaterial({ color: colour, roughness: .64, metalness: .12 })
     const mesh = new THREE.Mesh(await geometry, material)
-    const instance = new THREE.Group()
-    instance.position.fromArray(part.position_m)
-    instance.rotation.set(...part.rotation_deg.map(THREE.MathUtils.degToRad) as Triple, 'XYZ')
-    assembly.add(instance)
-
-    if (part.spin) {
-      const joint = new THREE.Group()
-      joint.position.fromArray(part.spin.pivot_m)
-      mesh.position.copy(joint.position).negate()
-      joint.add(mesh)
-      instance.add(joint)
-      joints.set(part.id, { object: joint, axis: new THREE.Vector3(...part.spin.axis).normalize() })
-    } else {
-      instance.add(mesh)
-    }
+    mesh.position.fromArray(part.position_m)
+    mesh.rotation.set(...part.rotation_deg.map(THREE.MathUtils.degToRad) as Triple, 'XYZ')
+    assembly.add(mesh)
     return { part, colour, material }
   }))
 
@@ -181,41 +159,8 @@ async function start() {
   buttons.forEach((button, i) => button.onclick = () => select(i))
   select(0)
   element('viewport-message').hidden = true
-
-  async function poll() {
-    let delay = 50
-    try {
-      const result = await fetch('/state', { cache: 'no-store', signal: AbortSignal.timeout(1800) })
-      if (!result.ok) throw new Error('Simulator offline')
-      const state: State | null = await result.json()
-      if (state === null && joints.size === 0) {
-        connection('static', 'Static design')
-        delay = 1000
-      } else {
-        const joint = state && joints.get(state.id)
-        if (!joint || !state || !Number.isFinite(state.angle_rad) || !Number.isFinite(state.time_s)) {
-          connection('pending', 'Model and simulator differ')
-          delay = 1000
-        } else {
-          joint.object.quaternion.setFromAxisAngle(joint.axis, state.angle_rad)
-          const degrees = THREE.MathUtils.radToDeg(state.angle_rad)
-          const tenths = THREE.MathUtils.euclideanModulo(Math.round(degrees * 10), 3600)
-          element('angle').textContent = (tenths / 10).toFixed(1)
-          element('elapsed').textContent = state.time_s.toFixed(1)
-          connection('live', 'CUDA connected')
-          render()
-        }
-      }
-    } catch {
-      connection('offline', 'CUDA disconnected')
-      delay = 1000
-    }
-    window.setTimeout(poll, delay)
-  }
-  void poll()
 }
 
 start().catch(error => {
   element('viewport-message').textContent = 'Could not open design. ' + error.message
-  connection('offline', 'Viewer unavailable')
 })

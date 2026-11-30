@@ -1,0 +1,9 @@
+{
+  "type": "part",
+  "id": "cube",
+  "name": "Cube",
+  "cad": "cube.scad",
+  "parameters_mm": {
+    "side_mm": 20
+  }
+}

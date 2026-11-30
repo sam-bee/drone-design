@@ -1,6 +1,6 @@
 FROM debian:bookworm-slim
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openscad python3 \
+    && apt-get install -y --no-install-recommends openscad nodejs \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
-ENTRYPOINT ["python3", "/workspace/cad/compile.py"]
+ENTRYPOINT ["node", "/workspace/cad/compile.mjs"]

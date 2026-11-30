@@ -1,20 +1,23 @@
-DESIGN ?= formal/rotor-bench.json
+DESIGN ?= formal/parts/cube.json
 # Package downloads use the machine's DNS during image builds.
 BAKE = docker buildx bake -f compose.yaml --load --allow=network.host --set '*.network=host'
 
-.PHONY: up down design build
+.PHONY: up down design build test
 
 up:
-	$(BAKE) sim web
-	docker compose up -d --no-build --pull never sim web
+	$(BAKE) web
+	docker compose up -d --no-build --pull never --remove-orphans web
 
 down:
-	docker compose down
+	docker compose down --remove-orphans
 
 design:
 	$(BAKE) cad
 	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad "$(DESIGN)"
-	@if docker compose ps --status running --services | grep -qx sim; then docker compose restart sim; fi
 
 build:
-	$(BAKE) cad sim web
+	$(BAKE) cad web
+
+test:
+	$(BAKE) cad
+	docker compose run --rm --pull never --entrypoint node cad --test cad/compile.test.mjs
