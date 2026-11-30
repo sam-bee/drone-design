@@ -12,6 +12,8 @@ Make creates a local `.env` from [.env.example](.env.example) on first use. To c
 
 On Linux with Docker Compose, Buildx and Make, run `make up` to start the viewer, CAD and developer tools. Open [the default viewer URL](http://127.0.0.1:8090) to see the checked-in cube. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop all three containers.
 
+After a PR merges, run `make rebuild` (or `make rebiuld`) from the machine's `master` checkout. It pulls the latest changes with `git pull --ff-only`, rebuilds the CAD mesh and web image, and recreates the viewer container. Reload the browser to see the update.
+
 To change the cube, edit `side_mm` in the OpenSCAD file, run `make design`, and reload the page. `make test` rebuilds the mesh and checks that its eight corners match the 20 mm cube described in the design notes.
 
 The [flight physics requirements](docs/simulator/requirements.md) describe future simulator work.
