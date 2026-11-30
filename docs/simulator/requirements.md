@@ -6,6 +6,10 @@ The workbench currently displays a stationary cube. The earlier rotor bench prov
 
 The IDs below identify candidate capabilities for joint prioritisation. Each row states an observable outcome and a way to challenge it. The source review explains which parts of seven existing projects inform the requirements. The validation cases specify what would count as evidence. [Source review](source-review.md) · [Validation cases](validation.md)
 
+## CUDA hardware requirements
+
+The CUDA simulator must run on the GeForce RTX 4090, RTX 5050 and RTX 5070 Ti. Compute capability 8.9 is the highest feature level the simulator may require across all three. Build one binary with native code for `sm_89` (RTX 4090, compute capability 8.9) and `sm_120` (RTX 5050 and RTX 5070 Ti, compute capability 12.0). [NVIDIA GPU compute capabilities](https://developer.nvidia.com/cuda/gpus) · [NVIDIA binary compatibility guide](https://docs.nvidia.com/cuda/blackwell-compatibility-guide/index.html#application-compatibility-on-blackwell-architecture)
+
 ## Quantities a designer needs to interpret
 
 - **Lift and drag** resolve the aerodynamic force relative to the local flow. Drag on a moving section points opposite its motion through the air. Lift is the perpendicular component in the section plane. A blade's lift and drag project into rotor thrust and shaft torque. Counting the blade forces and their integrated thrust as separate aircraft forces would double the load.
