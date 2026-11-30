@@ -85,6 +85,10 @@ You do not need a separate worktree if you have been asked to change something. 
 Having a dummy object as a placeholder in the design does not mean that the web interface HTML or the back-end code
 should be tightly coupled to this one object.
 
+### Backup branches
+
+We do not need a backup branch to preserve a copy of a feature before it was rebased.
+
 ## Containers and Tools
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
