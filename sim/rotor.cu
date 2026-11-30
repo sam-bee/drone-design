@@ -6,7 +6,7 @@ __global__ void advance_rotor(double speed_rad_s, double dt_s) {
     rotor_angle_rad += speed_rad_s * dt_s;
 }
 
-// Python supplies elapsed time and reads the angle back after the kernel finishes.
+// The simulator supplies elapsed time and reads the angle back after the kernel finishes.
 extern "C" const char* step(double speed_rad_s, double dt_s, double* angle_rad) {
     advance_rotor<<<1, 1>>>(speed_rad_s, dt_s);
     cudaError_t error = cudaGetLastError();

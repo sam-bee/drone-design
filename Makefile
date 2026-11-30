@@ -2,7 +2,7 @@ DESIGN ?= formal/rotor-bench.json
 # Package downloads use the machine's DNS during image builds.
 BAKE = docker buildx bake -f compose.yaml --load --allow=network.host --set '*.network=host'
 
-.PHONY: up down design build
+.PHONY: up down design build test
 
 up:
 	$(BAKE) sim web
@@ -18,3 +18,7 @@ design:
 
 build:
 	$(BAKE) cad sim web
+
+test:
+	$(BAKE) --set cad.target=test --set cad.tags=drone-design-cad-test:local cad
+	docker run --rm --network none drone-design-cad-test:local

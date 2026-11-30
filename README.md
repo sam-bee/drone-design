@@ -6,6 +6,8 @@ A small CAD and CUDA workbench. OpenSCAD builds the geometry from reviewed desig
 
 The bench runs on Linux with Docker Compose, Buildx, Make, and an NVIDIA driver with GPU access configured for Docker. The simulator targets the development machine's RTX 5050 Laptop GPU (compute capability 12.0). The toolchain is in the containers.
 
+The CAD compiler and simulator server are written in Go. Their Dockerfiles compile the binaries in a Go builder image. The CAD runtime includes OpenSCAD, and the simulator runtime loads the CUDA rotor library. Run `make test` to exercise the CAD compiler against the formal designs in a container.
+
 Run `make up`, then open [the workbench](http://127.0.0.1:9080). Drag to orbit and scroll to zoom. The example has compiled meshes checked in, so you can open it on the first run. Use `make down` to stop the workbench.
 
 ## Change a design
