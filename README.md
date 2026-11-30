@@ -21,3 +21,5 @@ To view just the rotor, run `make design DESIGN=formal/parts/rotor.json` and rel
 ## Work on the simulation
 
 The first model prescribes an angular speed. Open [sim/rotor.cu](sim/rotor.cu) to work on the GPU update. The browser reads the latest angle from `/state`; stopping the `sim` service freezes the rotor while the camera stays usable. Run `make up` after editing CUDA or frontend source to rebuild the images.
+
+The proposed [aerodynamics and flight physics requirements](docs/simulator/requirements.md) describe the design experiments, source research and validation cases for extending this bench.
