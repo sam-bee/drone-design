@@ -20,7 +20,7 @@ import (
 
 const socket = "/run/rotor/state.sock"
 
-type rotor struct {
+type modelNode struct {
 	ID   string `json:"id"`
 	Spin *struct {
 		Speed *float64 `json:"speed_rad_s"`
@@ -39,7 +39,7 @@ func run() error {
 		return err
 	}
 	var model struct {
-		Nodes []rotor `json:"nodes"`
+		Nodes []modelNode `json:"nodes"`
 	}
 	if err := json.Unmarshal(data, &model); err != nil {
 		return err
@@ -48,20 +48,20 @@ func run() error {
 		return fmt.Errorf("model is missing its nodes array")
 	}
 
-	var moving *rotor
+	var spinning *modelNode
 	var speed float64
 	for i := range model.Nodes {
-		r := &model.Nodes[i]
-		if r.Spin == nil {
+		node := &model.Nodes[i]
+		if node.Spin == nil {
 			continue
 		}
-		if moving != nil {
+		if spinning != nil {
 			return fmt.Errorf("the simulator supports one rotating component per design")
 		}
-		if r.ID == "" || r.Spin.Speed == nil {
+		if node.ID == "" || node.Spin.Speed == nil {
 			return fmt.Errorf("rotating component requires id and speed_rad_s")
 		}
-		moving, speed = r, *r.Spin.Speed
+		spinning, speed = node, *node.Spin.Speed
 	}
 
 	started := time.Now()
@@ -73,8 +73,8 @@ func run() error {
 			return fmt.Errorf("CUDA rotor step failed: %s", C.GoString(msg))
 		}
 		previous = now
-		if moving != nil {
-			current.Store(&state{moving.ID, now.Sub(started).Seconds(), float64(angle)})
+		if spinning != nil {
+			current.Store(&state{spinning.ID, now.Sub(started).Seconds(), float64(angle)})
 		}
 		return nil
 	}
@@ -111,7 +111,7 @@ func run() error {
 	log.Printf("CUDA simulator ready at %s", socket)
 	server := &http.Server{Handler: handler}
 	defer server.Close()
-	if moving == nil {
+	if spinning == nil {
 		return server.Serve(listener)
 	}
 	stopped := make(chan error, 1)
