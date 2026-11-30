@@ -4,16 +4,19 @@ services:
   cad:
     profiles: [tools]
     image: drone-design-cad:local
-    build: ./cad
+    build:
+      context: .
+      dockerfile: cad/Dockerfile
     working_dir: /workspace
     volumes:
-      - ./cad:/workspace/cad:ro
       - ./formal:/workspace/formal:ro
       - ./compiled:/workspace/compiled
 
   sim:
     image: drone-design-sim:local
-    build: ./sim
+    build:
+      context: .
+      dockerfile: sim/Dockerfile
     init: true
     network_mode: none
     volumes:
