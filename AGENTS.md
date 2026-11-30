@@ -7,8 +7,12 @@ building of front-end assets.
 
 ## Design interpretation
 
-When an operator asks you to **interpret a design**, read [designs/AGENTS.md](designs/AGENTS.md)
-first. It explains how to translate the operator's Markdown into an update to the formal design.
+When an operator asks you to **interpret a design**, read [designs/AGENTS.md](designs/AGENTS.md) first. It explains how
+to translate the operator's Markdown into an update to the formal design.
+
+Keep example-specific names and dimensions in the design files, their acceptance tests, and the configuration that
+selects a design. Give the workbench a stable application title and write the compiler and simulator against the model
+format.
 
 ## Version Control
 
@@ -23,6 +27,9 @@ following format:
 ```
 
 For larger commits, bullet points may be better to communicate everything that has been changed.
+
+The commit history should be strictly tree-like at all times. Rebasing, fast-forward pulling, force-with-lease pushing,
+and other such techniques are explicitly encouraged. Never create a merge commit in the version control history.
 
 ## Test Automation
 
@@ -69,10 +76,18 @@ Makefiles do not need large numbers of unnecessary variables at the top. They ne
 We do not, in general, need deterministic reproducibility for simulations or for the compilation of design specs to CAD
 designs. No effort should be expended in trying to make simulation runs precisely reproducible.
 
+### Separate Worktrees
+
+You do not need a separate worktree if you have been asked to change something. Use the checkout provided.
+
+### Tight coupling of HTML and back-end code to a dummy design
+
+Having a dummy object as a placeholder in the design does not mean that the web interface HTML or the back-end code
+should be tightly coupled to this one object.
+
 ## Containers and Tools
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
-- `sim` builds and runs the CUDA rotor model with NVIDIA GPU passthrough.
-- `web` builds the Three.js frontend. Nginx listens on `127.0.0.1:9080` in the Linux host
-  network namespace and proxies `/state` to `sim` over a private Unix socket. The simulator
-  has its own isolated network namespace.
+- `sim` builds and runs the CUDA motion simulator with NVIDIA GPU passthrough.
+- `web` builds the Three.js frontend. Nginx listens on `127.0.0.1:9080` in the Linux host network namespace and proxies
+  `/state` to `sim` over a private Unix socket. The simulator has its own isolated network namespace.
