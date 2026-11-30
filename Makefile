@@ -23,3 +23,8 @@ build:
 
 test: design
 	docker compose run --rm --pull never --entrypoint awk cad -f cad/test-cube.awk compiled/model.stl
+
+.PHONY: playwright
+playwright: up
+	$(BAKE) playwright
+	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" playwright

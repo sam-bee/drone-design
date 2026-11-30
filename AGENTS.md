@@ -94,3 +94,6 @@ We do not need a backup branch to preserve a copy of a feature before it was reb
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
 - `web` serves the compiled model and the Three.js viewer on `127.0.0.1:9080` using Nginx.
+- For the [Playwright CLI skill](.agents/skills/playwright-cli/SKILL.md), run `make playwright` to start the viewer and open a developer shell.
+  Run `playwright-cli open http://127.0.0.1:9080` in that shell, then use the same shell for subsequent commands.
+  Both containers share the Linux host network. Screenshots saved under `/workspace` appear in your checkout.

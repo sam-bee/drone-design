@@ -18,3 +18,13 @@ services:
     network_mode: host
     volumes:
       - ./compiled:/compiled:ro
+
+  playwright:
+    profiles: [tools]
+    image: drone-design-playwright:local
+    build: ./playwright
+    init: true
+    network_mode: host
+    shm_size: 1gb
+    volumes:
+      - .:/workspace
