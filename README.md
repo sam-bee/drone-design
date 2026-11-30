@@ -1,17 +1,15 @@
 # Drone design
 
-A static CAD workbench. OpenSCAD builds the geometry, and a small JavaScript compiler publishes meshes and their placements. The Three.js viewer opens on a 20 mm cube.
+The workbench shows a stationary 20 mm cube. The [design notes](designs/parts/cube.md) describe its shape and placement.
 
-## Run the bench
+1. [cube.scad](formal/parts/cube.scad) defines the cube in millimetres.
+2. `make design` runs OpenSCAD in the `cad` container and exports [model.stl](compiled/model.stl), the triangles that form its surface.
+3. The `web` container serves that file. The [Three.js viewer](web/src/main.ts) draws it in the browser using the same millimetres.
 
-On Linux with Docker Compose, Buildx and Make, run `make up` and open [the workbench](http://127.0.0.1:9080). The cube mesh is checked in. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop the viewer.
+## Run the workbench
 
-## Change a design
+On Linux with Docker Compose, Buildx and Make, run `make up` and open [the viewer](http://127.0.0.1:9080). The STL is checked in, so you can open the cube immediately. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop it.
 
-1. Edit the design notes under [parts](designs/parts/) or [assemblies](designs/assemblies/).
-2. Ask a coding agent to read [the design instructions](designs/AGENTS.md), interpret the edited notes, and show the formal design diff.
-3. Review the [formal design](formal/), run `make design`, and reload the viewer.
+To change the cube, edit `side_mm` in the OpenSCAD file, run `make design`, and reload the page. `make test` rebuilds the mesh and checks that its eight corners match the 20 mm cube described in the design notes.
 
-The default design is the [cube](formal/parts/cube.json). To inspect the earlier rotor assembly at rest, run `make design DESIGN=formal/rotor-bench.json`. Run `make design` again to restore the cube. Run `make test` for the CAD checks.
-
-The [aerodynamics and flight physics requirements](docs/simulator/requirements.md) describe proposed experiments and validation cases for a future simulator.
+The [flight physics requirements](docs/simulator/requirements.md) describe future simulator work.

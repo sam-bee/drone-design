@@ -11,7 +11,7 @@ When an operator asks you to **interpret a design**, read [designs/AGENTS.md](de
 to translate the operator's Markdown into an update to the formal design.
 
 Keep example-specific names and dimensions in the design files, their acceptance tests, and the configuration that
-selects a design. Give the workbench a stable application title and write the compiler and viewer against the model format.
+selects a design. Give the workbench a stable application title and let the viewer load the exported STL.
 
 ## Version Control
 

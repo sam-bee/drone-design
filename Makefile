@@ -1,4 +1,3 @@
-DESIGN ?= formal/parts/cube.json
 # Package downloads use the machine's DNS during image builds.
 BAKE = docker buildx bake -f compose.yaml --load --allow=network.host --set '*.network=host'
 
@@ -13,11 +12,14 @@ down:
 
 design:
 	$(BAKE) cad
-	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad "$(DESIGN)"
+	@mkdir -p compiled
+	@set -e; stage=$$(mktemp -d compiled/.export-XXXXXX); \
+	trap 'rm -rf "$$stage"' EXIT; \
+	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad -o "$$stage/model.stl" formal/parts/cube.scad; \
+	mv "$$stage/model.stl" compiled/model.stl
 
 build:
 	$(BAKE) cad web
 
-test:
-	$(BAKE) cad
-	docker compose run --rm --pull never --entrypoint node cad --test cad/compile.test.mjs
+test: design
+	docker compose run --rm --pull never --entrypoint awk cad -f cad/test-cube.awk compiled/model.stl
