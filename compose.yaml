@@ -7,6 +7,7 @@ services:
     build:
       context: .
       dockerfile: cad/Dockerfile
+    command: ["formal/opposed-propellers.json"]
     working_dir: /workspace
     volumes:
       - ./formal:/workspace/formal:ro
@@ -21,7 +22,7 @@ services:
     network_mode: none
     volumes:
       - ./compiled:/compiled:ro
-      - state-socket:/run/rotor
+      - state-socket:/run/simulator
     deploy:
       resources:
         reservations:
@@ -37,7 +38,7 @@ services:
     network_mode: host
     volumes:
       - ./compiled:/compiled:ro
-      - state-socket:/run/rotor:ro
+      - state-socket:/run/simulator:ro
 
 volumes:
   state-socket:

@@ -1,7 +1,7 @@
 package main
 
 /*
-#cgo LDFLAGS: -L/app -lrotor -Wl,-rpath,/app
+#cgo LDFLAGS: -L/app -lmotion -Wl,-rpath,/app
 #include "motion.h"
 */
 import "C"

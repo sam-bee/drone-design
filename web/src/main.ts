@@ -32,7 +32,6 @@ async function start() {
   const model: Model = await response.json()
   if (!model.nodes?.length) throw new Error('The compiled design has no components.')
   element('model-name').textContent = model.name
-  document.title = model.name + ' · Design bench'
 
   const stage = element('stage')
   const renderer = new THREE.WebGLRenderer({ antialias: true })

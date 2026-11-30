@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const socket = "/run/rotor/state.sock"
+const socket = "/run/simulator/state.sock"
 
 func run() error {
 	data, err := os.ReadFile("/compiled/model.json")

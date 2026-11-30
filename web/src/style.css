@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 .masthead { height: 58px; display: flex; align-items: center; gap: 11px; padding: 0 clamp(16px, 3.5vw, 62px); background: #26332f; color: #f6f8ef; }
-.masthead strong { font-weight: 600; font-size: 20px; letter-spacing: -.025em; }
+.masthead h1 { font-weight: 600; font-size: 20px; letter-spacing: -.025em; }
 .brand-mark { font-family: system-ui, sans-serif; font-size: 27px; color: #c1db95; line-height: 1; }
 #connection { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 #connection i { width: 8px; height: 8px; border-radius: 50%; background: #dba86f; }
@@ -24,7 +24,8 @@ body { margin: 0; }
 main { max-width: 1980px; margin: 0 auto; padding: 22px clamp(16px, 3.5vw, 62px) 12px; }
 .titlebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
 h1, h2 { margin: 0; }
-h1 { font-size: clamp(31px, 3.1vw, 52px); line-height: 1.12; font-weight: 600; letter-spacing: -.045em; }
+.design-name { margin: 0; color: var(--muted); }
+.design-name strong { margin-left: .35em; color: #23312c; }
 h2 { font-size: 17px; line-height: 1.3; font-weight: 600; }
 .tools { display: flex; gap: 6px; }
 button { font: inherit; color: inherit; cursor: pointer; }

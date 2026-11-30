@@ -1,4 +1,3 @@
-DESIGN ?= formal/opposed-propellers.json
 # Package downloads use the machine's DNS during image builds.
 BAKE = docker buildx bake -f compose.yaml --load --allow=network.host --set '*.network=host'
 
@@ -13,7 +12,7 @@ down:
 
 design:
 	$(BAKE) cad
-	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad "$(DESIGN)"
+	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad $(if $(DESIGN),"$(DESIGN)")
 	@if docker compose ps --status running --services | grep -qx sim; then docker compose restart sim; fi
 
 build:

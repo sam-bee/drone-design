@@ -226,20 +226,17 @@ func compileDesign(source, output string) error {
 }
 
 func main() {
-	flag.Usage = func() { fmt.Fprintln(flag.CommandLine.Output(), "Usage: compile-design [source [output]]") }
+	flag.Usage = func() { fmt.Fprintln(flag.CommandLine.Output(), "Usage: compile-design source [output]") }
 	flag.Parse()
-	source, output := "formal/opposed-propellers.json", "compiled"
-	if flag.NArg() > 2 {
+	if flag.NArg() < 1 || flag.NArg() > 2 {
 		flag.Usage()
 		os.Exit(2)
 	}
-	if flag.NArg() >= 1 {
-		source = flag.Arg(0)
-	}
+	output := "compiled"
 	if flag.NArg() == 2 {
 		output = flag.Arg(1)
 	}
-	if err := compileDesign(source, output); err != nil {
+	if err := compileDesign(flag.Arg(0), output); err != nil {
 		fmt.Fprintln(os.Stderr, "Design error:", err)
 		os.Exit(1)
 	}

@@ -14,7 +14,7 @@ Run `make up`, then open [the workbench](http://127.0.0.1:9080). Drag to orbit a
 
 1. Edit a file in [designs/parts/](designs/parts/) to describe a shape, dimension, or mounting feature. Edit [designs/assemblies/](designs/assemblies/) to change which parts are present, how they fit, or which part turns.
 2. Give Codex, Gemini, or another coding agent this request, substituting the path you edited. **“Read `designs/AGENTS.md` and interpret my changes to `designs/assemblies/opposed-propellers.md`. Show me the formal design diff.”** The agent can follow references to other parts.
-3. Review the changes in [formal/](formal/). Run `make design` to compile the bench and reload the browser. If the simulator is running, the command restarts it with the new design.
+3. Review the changes in [formal/](formal/). Run `make design` to compile the design selected by the CAD service in `compose.yaml`, or pass `DESIGN=path/to/design.json` to select another file. Reload the browser to view it. If the simulator is running, the command restarts it with the new design.
 
 The original single-rotor example is available with `make design DESIGN=formal/rotor-bench.json`. In that design, try changing the rotor clearance from 2 mm to 3 mm. The formal edit should change one clearance. After compilation the rotor should sit 1 mm higher and still turn about the shaft.
 
@@ -22,4 +22,4 @@ To view just the rotor, run `make design DESIGN=formal/parts/rotor.json` and rel
 
 ## Work on the simulation
 
-Each spinning part has its own prescribed speed and angle. One CUDA kernel advances all angles over the same elapsed interval. The browser reads `/state` once per update and matches angles to parts by ID. The endpoint returns `null` for a static model, the original state object for one moving part, and an array of those objects for multiple moving parts. See [the GPU update](sim/rotor.cu). Run `make up` after editing CUDA or frontend source to rebuild the images.
+Each spinning part has its own prescribed speed and angle. One CUDA kernel advances all angles over the same elapsed interval. The browser reads `/state` once per update and matches angles to parts by ID. The endpoint returns `null` for a static model, the original state object for one moving part, and an array of those objects for multiple moving parts. See [the GPU update](sim/motion.cu). Run `make up` after editing CUDA or frontend source to rebuild the images.

@@ -1,12 +1,12 @@
 FROM nvidia/cuda:13.1.0-devel-ubuntu22.04 AS cuda
 WORKDIR /src
-COPY sim/rotor.cu sim/motion.h ./
+COPY sim/motion.cu sim/motion.h ./
 RUN nvcc --generate-code=arch=compute_120,code=sm_120 \
-    --shared --cudart=static -Xcompiler=-fPIC -o librotor.so rotor.cu
+    --shared --cudart=static -Xcompiler=-fPIC -o libmotion.so motion.cu
 
 FROM golang:1.26-bookworm AS build
 WORKDIR /src
-COPY --from=cuda /src/librotor.so /app/librotor.so
+COPY --from=cuda /src/libmotion.so /app/libmotion.so
 COPY go.mod ./
 COPY sim/*.go sim/motion.h ./sim/
 RUN go build -o /out/simulator ./sim
@@ -16,7 +16,7 @@ RUN go test -c -o /out/sim.test ./sim
 
 FROM debian:bookworm-slim AS runtime
 WORKDIR /app
-COPY --from=cuda /src/librotor.so .
+COPY --from=cuda /src/libmotion.so .
 COPY --from=build /out/simulator /usr/local/bin/
 CMD ["simulator"]
 
