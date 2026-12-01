@@ -1,0 +1,15 @@
+name: Project lint
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build dev-tools
+      - run: docker compose run --rm dev-tools lint-makefile Makefile
+      - run: docker compose run --rm dev-tools lint-compose

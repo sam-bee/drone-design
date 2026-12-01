@@ -18,9 +18,8 @@ services:
     volumes:
       - ./compiled:/compiled:ro
 
-  playwright:
-    image: drone-design-playwright:local
-    build: ./playwright
+  dev-tools:
+    build: ./dev-tools
     init: true
     network_mode: host
     environment:
