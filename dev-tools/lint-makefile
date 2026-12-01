@@ -1,3 +1,5 @@
+#!/usr/bin/awk -f
+
 function report(message) {
     printf "%s:%d: %s\n", FILENAME, FNR, message
     failed = 1

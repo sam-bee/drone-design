@@ -18,7 +18,7 @@ design:
 build:
 	docker compose build cad web
 
-up down design build: | .env
+up down design build dev-tools: | .env
 
 .env: | .env.example
 	cp -n .env.example .env
@@ -26,7 +26,8 @@ up down design build: | .env
 test: design
 	docker compose run --rm --pull never --entrypoint awk cad -f cad/test-cube.awk compiled/model.stl
 
-.PHONY: playwright
+.PHONY: dev-tools playwright
 playwright: up
-	docker compose build playwright
-	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" playwright
+
+dev-tools playwright:
+	docker compose run --build --rm --user "$$(id -u):$$(id -g)" dev-tools

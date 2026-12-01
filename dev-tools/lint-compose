@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+set -o pipefail
+
+# Compose validates IP addresses and expands short port mappings into host_ip and target.
+docker compose --profile '*' config --format json | jq '
+  def loopback: startswith("127.") or test("^[0:]*:0*1$");
+
+  .services | to_entries[] | .key as $service | .value.ports[]?
+  | select((.host_ip // "" | loopback) | not)
+  | error("\($service): port \(.target)/\(.protocol) must bind to a loopback IP (got \(.host_ip // "no host IP"))")
+'

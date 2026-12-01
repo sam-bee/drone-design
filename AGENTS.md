@@ -94,6 +94,8 @@ We do not need a backup branch to preserve a copy of a feature before it was reb
 
 - `cad` compiles designs on demand using OpenSCAD. Use `make design`.
 - `web` serves the viewer and compiled model on container port `8090`. Compose publishes it on `127.0.0.1` at `DRONE_DESIGN_WEB_PORT` from `.env` (default `8090`).
-- For the [Playwright CLI skill](.agents/skills/playwright-cli/SKILL.md), run `make playwright` to start the viewer and open a developer shell.
-  Run `playwright-cli open "http://127.0.0.1:${DRONE_DESIGN_WEB_PORT}"` in that shell, then use the same shell for subsequent commands.
-  Playwright uses the Linux host network to reach the published port. Screenshots saved under `/workspace` appear in your checkout.
+- `make dev-tools` opens an Alpine shell in the checkout with Playwright CLI, Chromium, jq and Mike Farah's yq.
+  Run `lint-makefile Makefile` and `lint-compose` there to run the same checks as CI.
+- For the [Playwright CLI skill](.agents/skills/playwright-cli/SKILL.md), use `make playwright` to start the viewer and open that shell.
+  Run `playwright-cli open "http://127.0.0.1:${DRONE_DESIGN_WEB_PORT}"` there. Keep using the same shell for the session.
+  The container uses the Linux host network to reach the viewer. Files saved under `/workspace` appear in your checkout.
