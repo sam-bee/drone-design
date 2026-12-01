@@ -1,25 +1,35 @@
 # Drone design
 
+[@todo very brief introduction that the point of the project is to design a drone. say it's going to be a quadcopter or hexacopter design]
+
+## Running Project
+
+[@todo instructions on how to spin up the project with a  make command, and a url like http://127.0.0.1:8090 or whatever is appropriate]
+
+## Project Workflow
+
+[@todo at present i think we've only got 'put a description of a simple shape, agentic translation to cad thingy, compile deterministically to some kind of thing, look at it in a browser? is that true??]
+
+## Containers
+
+[@todo an inventory of containers with a very brief description of each one. title, main technologies used, what it's for etc]
+
+### Web container
+[@todo flesh out this example as explained above, then put the others.]
+
 The workbench shows a stationary 20 mm cube. The [design notes](designs/parts/cube.md) describe its shape and placement.
 
-1. [cube.scad](formal/parts/cube.scad) defines the cube in millimetres.
-2. `make design` runs OpenSCAD in the `cad` container and exports [model.stl](compiled/model.stl), the triangles that form its surface.
-3. The `web` container serves that file. The [Three.js viewer](web/src/main.ts) draws it in the browser using the same millimetres.
 
-## Run the workbench
+## Contributing
 
-Make creates a local `.env` from [.env.example](.env.example) on first use. To choose a different host port, run `make .env`, set `DRONE_DESIGN_WEB_PORT`, and run `make up`. For example, setting it to `8091` makes the viewer available at `http://127.0.0.1:8091`.
+### Changing the Design
 
-On Linux with Docker Compose and Make, run `make up` to start the viewer, CAD and developer tools. Open [the default viewer URL](http://127.0.0.1:8090) to see the checked-in cube. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop all three containers.
-
-After updating your checkout, run `make rebuild` when the viewer needs a restart. It rebuilds the web image from local files and recreates the container with the current mesh directory. Reload the browser to see the update.
-
-To change the cube, edit `side_mm` in the OpenSCAD file, run `make design`, and reload the page. `make test` rebuilds the mesh and checks that its eight corners match the 20 mm cube described in the design notes.
-
-The [flight physics requirements](docs/simulator/requirements.md) describe future simulator work.
+[@todo brief description of how to change the design, which i think means editing some markdown then giving a specific kind of prompt to an agent? put an example of such a prompt here]
 
 ## Pull request reviews
 
+Although much of the development is happening with Codex, Deepseek is built into Github and can perform a code review on request.
+
 DeepSeek reviews a pull request only when a repository collaborator comments `/review` in the PR conversation. Use `/ask "What changes for the user?"` for a focused question about the diff.
 
-Edit the [code review checklist](.agents/skills/code-review/SKILL.md) to change what DeepSeek checks. Reviews use the checklist and `AGENTS.md` from the default branch.
+Edit the [code review checklist](.agents/skills/code-review/SKILL.md) to change what DeepSeek checks. Reviews use the checklist and `AGENTS.md` from the `master` branch.
