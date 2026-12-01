@@ -2,7 +2,6 @@ name: drone-design
 
 services:
   cad:
-    profiles: [tools]
     image: drone-design-cad:local
     build: ./cad
     working_dir: /workspace
@@ -20,7 +19,6 @@ services:
       - ./compiled:/compiled:ro
 
   playwright:
-    profiles: [tools]
     image: drone-design-playwright:local
     build: ./playwright
     init: true
