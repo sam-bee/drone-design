@@ -1,33 +1,25 @@
 .PHONY: up down design build test
 
 up:
-	docker compose build web
-	docker compose up -d --no-build --pull never --remove-orphans web
+	docker compose up -d --build --pull never --remove-orphans
 
 down:
 	docker compose down --remove-orphans
 
-design:
-	docker compose build cad
+design: up
 	@mkdir -p compiled
 	@set -e; stage=$$(mktemp -d compiled/.export-XXXXXX); \
 	trap 'rm -rf "$$stage"' EXIT; \
-	docker compose run --rm --pull never --user "$$(id -u):$$(id -g)" cad -o "$$stage/model.stl" formal/parts/cube.scad; \
+	docker compose exec -T --user "$$(id -u):$$(id -g)" cad openscad --hardwarnings --export-format asciistl -o "$$stage/model.stl" formal/parts/cube.scad; \
 	mv "$$stage/model.stl" compiled/model.stl
 
 build:
-	docker compose build cad web
+	docker compose build
 
-up down design build dev-tools: | .env
+up down build: | .env
 
 .env: | .env.example
 	cp -n .env.example .env
 
 test: design
-	docker compose run --rm --pull never --entrypoint awk cad -f cad/test-cube.awk compiled/model.stl
-
-.PHONY: dev-tools playwright
-playwright: up
-
-dev-tools playwright:
-	docker compose run --build --rm --user "$$(id -u):$$(id -g)" dev-tools
+	docker compose exec -T cad awk -f cad/test-cube.awk compiled/model.stl

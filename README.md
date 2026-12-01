@@ -10,7 +10,7 @@ The workbench shows a stationary 20 mm cube. The [design notes](designs/parts/cu
 
 Make creates a local `.env` from [.env.example](.env.example) on first use. To choose a different host port, run `make .env`, set `DRONE_DESIGN_WEB_PORT`, and run `make up`. For example, setting it to `8091` makes the viewer available at `http://127.0.0.1:8091`.
 
-On Linux with Docker Compose, Buildx and Make, run `make up` and open [the default viewer URL](http://127.0.0.1:8090). The STL is checked in, so you can open the cube immediately. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop it.
+On Linux with Docker Compose, Buildx and Make, run `make up` to start the viewer, CAD and developer tools. Open [the default viewer URL](http://127.0.0.1:8090) to see the checked-in cube. Drag to orbit, scroll to zoom, and use **Frame model** to reset the view. Run `make down` to stop all three containers.
 
 To change the cube, edit `side_mm` in the OpenSCAD file, run `make design`, and reload the page. `make test` rebuilds the mesh and checks that its eight corners match the 20 mm cube described in the design notes.
 
