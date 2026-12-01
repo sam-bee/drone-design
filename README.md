@@ -18,6 +18,6 @@ The [flight physics requirements](docs/simulator/requirements.md) describe futur
 
 ## Pull request reviews
 
-DeepSeek reviews pull requests from this repository when they open ready for review or move out of draft. On any open PR, a repository collaborator can comment `/review` to rerun the review or `/ask "What changes for the user?"` to ask about the diff.
+DeepSeek reviews a pull request only when a repository collaborator comments `/review` in the PR conversation. Use `/ask "What changes for the user?"` for a focused question about the diff.
 
 Edit the [code review checklist](.agents/skills/code-review/SKILL.md) to change what DeepSeek checks. Reviews use the checklist and `AGENTS.md` from the default branch.

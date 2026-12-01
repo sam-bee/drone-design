@@ -4,6 +4,6 @@ fallback_models = []
 repo_context_files = ["AGENTS.md", ".agents/skills/code-review/SKILL.md"]
 
 [github_action_config]
-auto_review = true
+auto_review = false
 auto_describe = false
 auto_improve = false
