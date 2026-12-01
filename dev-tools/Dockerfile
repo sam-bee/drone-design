@@ -10,4 +10,4 @@ ENV PLAYWRIGHT_MCP_BROWSER=chromium \
 COPY --chmod=755 lint-makefile lint-compose /usr/local/bin/
 WORKDIR /workspace
 USER 1000:1000
-CMD ["sh"]
+CMD ["sleep", "infinity"]

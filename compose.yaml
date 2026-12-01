@@ -4,6 +4,7 @@ services:
   cad:
     image: drone-design-cad:local
     build: ./cad
+    init: true
     working_dir: /workspace
     volumes:
       - ./cad:/workspace/cad:ro

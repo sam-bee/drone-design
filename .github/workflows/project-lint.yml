@@ -10,6 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker compose build dev-tools
-      - run: docker compose run --rm dev-tools lint-makefile Makefile
-      - run: docker compose run --rm dev-tools lint-compose
+      - run: docker compose run --build dev-tools sh -c 'lint-makefile Makefile && lint-compose'
