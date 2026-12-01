@@ -1,35 +1,47 @@
 # Drone design
 
-[@todo very brief introduction that the point of the project is to design a drone. say it's going to be a quadcopter or hexacopter design]
+This project is a workbench for designing a multirotor drone. A quadcopter and a hexacopter are both possibilities. The current example is a stationary 20 mm cube you can use to try the CAD workflow. The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
 
-## Running Project
+## Run the workbench
 
-[@todo instructions on how to spin up the project with a  make command, and a url like http://127.0.0.1:8090 or whatever is appropriate]
+On Linux with Make and Docker Compose installed, start the workbench from the repository root.
 
-## Project Workflow
+```sh
+make up
+```
 
-[@todo at present i think we've only got 'put a description of a simple shape, agentic translation to cad thingy, compile deterministically to some kind of thing, look at it in a browser? is that true??]
+Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the checked-in cube. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
+
+To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
+
+## Project workflow
+
+1. The designer describes a part’s shape, dimensions and placement in Markdown. The [cube design note](designs/parts/cube.md) gives its side length and says where its base should sit.
+2. An agent interprets the note and updates the matching OpenSCAD source. The designer reviews the diff and any dimensions the agent chose. For the cube, the result is [cube.scad](formal/parts/cube.scad).
+3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated [model.stl](compiled/model.stl).
 
 ## Containers
 
-[@todo an inventory of containers with a very brief description of each one. title, main technologies used, what it's for etc]
-
-### Web container
-[@todo flesh out this example as explained above, then put the others.]
-
-The workbench shows a stationary 20 mm cube. The [design notes](designs/parts/cube.md) describe its shape and placement.
-
+| Service | What it does |
+| --- | --- |
+| `web` | Nginx serves the STL and the TypeScript viewer. Three.js draws the model in the browser. |
+| `cad` | Runs OpenSCAD on Debian to export the mesh. It also runs the geometry check used by `make test`. |
+| `dev-tools` | Provides an Alpine shell with Playwright CLI and Chromium for inspecting the viewer, plus the Makefile and Compose checks used in CI. |
 
 ## Contributing
 
-### Changing the Design
+### Change the design
 
-[@todo brief description of how to change the design, which i think means editing some markdown then giving a specific kind of prompt to an agent? put an example of such a prompt here]
+Edit the part’s design note, then ask an agent to interpret the change. For the cube, you could use this prompt.
 
-## Pull request reviews
+> Interpret my changes to `designs/parts/cube.md`. Update the matching OpenSCAD file, show me the diff, and point out any dimensions you chose.
 
-Although much of the development is happening with Codex, Deepseek is built into Github and can perform a code review on request.
+Review the proposed OpenSCAD change against the note. The [design interpretation guide](designs/AGENTS.md) specifies millimetres for dimensions and +Z as the up direction.
 
-DeepSeek reviews a pull request only when a repository collaborator comments `/review` in the PR conversation. Use `/ask "What changes for the user?"` for a focused question about the diff.
+Run `make test` to rebuild the STL and check the cube’s eight corners, then reload the viewer. If you change the cube’s dimensions or placement, update the [geometry check](cad/test-cube.awk) to match. To switch to a different part, change the OpenSCAD input and geometry check in the [Makefile](Makefile).
 
-Edit the [code review checklist](.agents/skills/code-review/SKILL.md) to change what DeepSeek checks. Reviews use the checklist and `AGENTS.md` from the `master` branch.
+### Pull request reviews
+
+A repository collaborator can comment `/review` on an open pull request to request a DeepSeek review, or `/ask "What changes for the user?"` to ask a focused question about the diff. The repository’s [GitHub Actions workflow](.github/workflows/deepseek-review.yml) runs PR-Agent with DeepSeek.
+
+The review instructions come from the default branch (currently `master`). To change what the reviewer checks, edit the [review checklist](.agents/skills/code-review/SKILL.md) or the [repository instructions](AGENTS.md).
