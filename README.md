@@ -34,7 +34,7 @@ To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`
 
 Edit the part’s design note, then ask **“Interpret my design.”** You can also name the skill and part explicitly.
 
-> $interpret-design Interpret my changes to `designs/parts/cube.md`.
+> Use the `interpret-design` skill to update the OpenSCAD model from my changes to `designs/parts/cube.md`.
 
 After reviewing the diff, run `make test` to rebuild the STL and check the cube’s eight corners, then reload the viewer. To switch to a different part, change the OpenSCAD input and geometry check in the [Makefile](Makefile).
 
