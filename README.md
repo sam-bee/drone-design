@@ -14,6 +14,10 @@ Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the checked-in
 
 To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
 
+### GPU requirements
+
+The current workbench runs without CUDA. To view a model, use a browser with WebGL 2 enabled. The planned CUDA flight simulator targets the NVIDIA GeForce RTX 4090, RTX 5050 and RTX 5070 Ti. See the [CUDA hardware requirements](docs/simulator/requirements.md#cuda-hardware-requirements) for the build targets.
+
 ## Project workflow
 
 1. The designer describes a part’s shape, dimensions and placement in Markdown. The [cube design note](designs/parts/cube.md) gives its side length and says where its base should sit.
