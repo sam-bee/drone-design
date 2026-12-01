@@ -7,8 +7,7 @@ building of front-end assets.
 
 ## Design interpretation
 
-When an operator asks you to **interpret a design**, read [designs/AGENTS.md](designs/AGENTS.md) first. It explains how
-to translate the operator's Markdown into an update to the formal design.
+When an operator asks you to **interpret a design**, use the [interpret-design skill](.agents/skills/interpret-design/SKILL.md).
 
 Keep example-specific names and dimensions in the design files, their acceptance tests, and the configuration that
 selects a design. Give the workbench a stable application title and let the viewer load the exported STL.
