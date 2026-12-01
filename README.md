@@ -17,7 +17,7 @@ To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`
 ## Project workflow
 
 1. The designer describes a part’s shape, dimensions and placement in Markdown. The [cube design note](designs/parts/cube.md) gives its side length and says where its base should sit.
-2. An agent interprets the note and updates the matching OpenSCAD source. The designer reviews the diff and any dimensions the agent chose. For the cube, the result is [cube.scad](formal/parts/cube.scad).
+2. The [interpret-design skill](.agents/skills/interpret-design/SKILL.md) guides the agent through the OpenSCAD change. The designer reviews the diff and any dimensions the agent chose. For the cube, the result is [cube.scad](formal/parts/cube.scad).
 3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated [model.stl](compiled/model.stl).
 
 ## Containers
@@ -32,13 +32,11 @@ To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`
 
 ### Change the design
 
-Edit the part’s design note, then ask an agent to interpret the change. For the cube, you could use this prompt.
+Edit the part’s design note, then ask **“Interpret my design.”** You can also name the skill and part explicitly.
 
-> Interpret my changes to `designs/parts/cube.md`. Update the matching OpenSCAD file, show me the diff, and point out any dimensions you chose.
+> $interpret-design Interpret my changes to `designs/parts/cube.md`.
 
-Review the proposed OpenSCAD change against the note. The [design interpretation guide](designs/AGENTS.md) specifies millimetres for dimensions and +Z as the up direction.
-
-Run `make test` to rebuild the STL and check the cube’s eight corners, then reload the viewer. If you change the cube’s dimensions or placement, update the [geometry check](cad/test-cube.awk) to match. To switch to a different part, change the OpenSCAD input and geometry check in the [Makefile](Makefile).
+After reviewing the diff, run `make test` to rebuild the STL and check the cube’s eight corners, then reload the viewer. To switch to a different part, change the OpenSCAD input and geometry check in the [Makefile](Makefile).
 
 ### Pull request reviews
 
