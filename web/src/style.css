@@ -36,6 +36,7 @@ button:disabled { cursor: default; opacity: .55; }
 #theme:hover, #theme[aria-pressed="true"] { background: #3d5245; }
 #theme:focus-visible { outline-color: #b5d492; }
 .viewport { position: relative; background: light-dark(#e5eae5, #1e2925); height: calc(100dvh - 192px); min-height: 380px; border: 1px solid light-dark(#bfc9bf, #526459); border-radius: 7px; overflow: hidden; }
+.viewport.has-rotors { height: calc(100dvh - 320px); min-height: 320px; }
 #stage { position: absolute; inset: 0; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 #viewport-message { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 83%; text-align: center; padding: 10px 16px; background: var(--page-background); border: 1px solid var(--line); border-radius: 5px; }
@@ -45,12 +46,31 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; color: var(--muted); font-size: 13px; }
 footer b { margin: 0 3px; font-weight: 500; }
 footer span:last-child { font-family: var(--mono); }
+.rotor-animation { margin: 18px 0 28px; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 7px; }
+.rotor-animation[hidden] { display: none; }
+.rotor-animation-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+.rotor-animation h2 { margin: 0; font-size: 21px; font-weight: 600; }
+.rotor-animation p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+#rotor-play { background: light-dark(#304f3e, #bfd59f); color: light-dark(#fff, #17271b); border: 0; border-radius: 5px; padding: 9px 14px; font-weight: 600; white-space: nowrap; }
+#rotor-play:hover { background: light-dark(#42634f, #d4e6b8); }
+.rotor-speeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+.rotor-speed { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; }
+.rotor-speed label { font-weight: 600; }
+.rotor-speed-direction { color: var(--muted); font-size: 13px; }
+.rotor-speed-input { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.rotor-speed input { min-width: 0; width: 100%; padding: 5px 7px; border: 1px solid light-dark(#aab9ac, #617568); border-radius: 4px; background: var(--page-background); color: inherit; font: inherit; font-size: 15px; }
+.rotor-speed input:focus-visible { outline: 3px solid light-dark(#497460, #b5d492); outline-offset: 2px; }
+.rotor-speed input:invalid { border-color: #b64e48; }
 @media (max-width: 700px) {
   main { padding-top: 16px; }
   .titlebar { flex-wrap: wrap; margin-bottom: 12px; }
   .tools button { padding: 6px 8px; }
   .viewport { height: clamp(320px, 52dvh, 580px); }
+  .viewport.has-rotors { height: clamp(320px, 52dvh, 580px); }
   footer { align-items: flex-start; }
+  .rotor-animation { padding: 14px; }
+  .rotor-animation-header { align-items: flex-start; }
+  .rotor-speeds { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
 }
 
 .tools button[hidden] { display: none; }
