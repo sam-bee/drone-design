@@ -23,3 +23,5 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEEPSEEK__KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          # Exclude CAD diffs from /review before PR-Agent loads them. Keep them available to /ask.
+          IGNORE__REGEX: ${{ github.event.comment.body == '/review' && '@json ["(?i).*[.](scad|stl)$"]' || '@json []' }}
