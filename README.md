@@ -12,7 +12,7 @@ On Linux with Make and Docker Compose installed, start the workbench from the re
 make up
 ```
 
-Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
+`make up` exports the model before starting the viewer. Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
 
 Use **Dark mode** in the header to switch themes. The viewer follows your device’s theme until you choose one, then remembers your choice in this browser.
 
@@ -28,7 +28,7 @@ The current workbench runs without CUDA. To view a model, use a browser with Web
 
 1. The designer describes the shape, dimensions and placement in Markdown. The [hexacopter design note](designs/parts/hexacopter.md) gives the arm layout, motor and propeller sizes, and landing foot placement.
 2. The [interpret-design skill](.agents/skills/interpret-design/SKILL.md) guides the agent through the OpenSCAD change. The designer reviews the diff and any dimensions the agent chose. The current design is in [hexacopter.scad](formal/parts/hexacopter.scad).
-3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated [model.stl](compiled/model.stl).
+3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated model. The generated `compiled/model.stl` and its companion files are ignored by Git.
 
 An optional `designs/parts/<design>.labels.json` file supplies the viewer's callouts as an array of objects with `name`, `detail`, and `anchor` fields. Each `anchor` is an `[x, y, z]` position in the STL's millimetre coordinates. `make design` exports this file as `compiled/model.labels.json` alongside the mesh. Component names and descriptions come from the design metadata, so the viewer can display labels for different designs.
 
