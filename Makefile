@@ -11,10 +11,16 @@ down:
 
 design: up
 	@mkdir -p compiled
-	@set -e; stage=$$(mktemp -d compiled/.export-XXXXXX); \
+	@set -e; design=hexacopter; stage=$$(mktemp -d compiled/.export-XXXXXX); \
 	trap 'rm -rf "$$stage"' EXIT; \
-	docker compose exec -T --user "$$(id -u):$$(id -g)" cad openscad --hardwarnings --export-format asciistl -o "$$stage/model.stl" formal/parts/hexacopter.scad; \
-	mv "$$stage/model.stl" compiled/model.stl
+	if [ -f "designs/parts/$$design.labels.json" ]; then \
+		cp "designs/parts/$$design.labels.json" "$$stage/model.labels.json"; \
+	fi; \
+	docker compose exec -T --user "$$(id -u):$$(id -g)" cad openscad --hardwarnings --export-format asciistl -o "$$stage/model.stl" "formal/parts/$$design.scad"; \
+	docker compose exec -T --user "$$(id -u):$$(id -g)" cad flock compiled sh -ec ' \
+		rm -f compiled/model.labels.json; \
+		mv "$$1/model.stl" compiled/model.stl; \
+		if [ -f "$$1/model.labels.json" ]; then mv "$$1/model.labels.json" compiled/; fi' sh "$$stage"
 
 build:
 	docker compose build

@@ -17,11 +17,13 @@
         <h1>Model</h1>
         <div class="tools" aria-label="Viewport controls">
           <button id="grid" type="button" aria-pressed="true" disabled><span aria-hidden="true">▦</span> Grid</button>
+          <button id="labels" type="button" aria-controls="component-labels" aria-pressed="false" hidden>Labels</button>
           <button id="frame" type="button" disabled><span class="frame-icon" aria-hidden="true"></span> Frame model</button>
         </div>
       </div>
       <section class="viewport" aria-label="3D design viewport">
         <div id="stage"></div>
+        <div id="component-labels" role="group" aria-label="Component labels" hidden></div>
         <div id="viewport-message" role="status">Loading geometry…</div>
         <div class="view-legend"><span>Perspective</span><span id="grid-scale"></span></div>
       </section>
