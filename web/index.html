@@ -6,11 +6,20 @@
     <meta name="theme-color" content="#26332f" />
     <link rel="icon" href="data:," />
     <title>Design bench</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('design-bench-theme')
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+      } catch {
+        // Follow the system preference when storage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <header class="masthead">
       <span class="brand-mark" aria-hidden="true">⎈</span>
       <strong>Design bench</strong>
+      <button id="theme" type="button" aria-pressed="false">Dark mode</button>
     </header>
     <main>
       <div class="titlebar">

@@ -12,3 +12,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build and run project tests
         run: make test
+      - name: Check viewer theme and labels
+        run: |
+          docker compose exec -T --user "$(id -u):$(id -g)" dev-tools sh -ec '
+            trap "playwright-cli -s=viewer-smoke close >/dev/null" EXIT
+            playwright-cli -s=viewer-smoke open "http://127.0.0.1:${DRONE_DESIGN_WEB_PORT}" >/dev/null
+            playwright-cli -s=viewer-smoke run-code --filename=dev-tools/test-viewer.js
+          '
