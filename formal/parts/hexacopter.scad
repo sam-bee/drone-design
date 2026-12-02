@@ -12,6 +12,10 @@ motor_base_z = 22;
 bell_height = 17;
 propeller_radius = 45;
 propeller_base_z = motor_base_z + bell_height + 1;
+propeller_pitch = 50.8;
+
+// The animation entry point sets this while reusing the same geometry and dimensions.
+animation_export = false;
 
 module body() {
     translate([0, 0, 13])
@@ -47,7 +51,7 @@ module arm() {
         }
 }
 
-module motor() {
+module motor_stator() {
     // Four-lobed mounting foot and a simplified stator visible inside the bell.
     difference() {
         for (x = [-6, 6], y = [-6, 6])
@@ -63,6 +67,15 @@ module motor() {
         rotate([0, 0, angle])
             translate([6.6, 0, 2]) cylinder(h = 12.8, d = 3.8, $fn = 16);
 
+    // Short lead stubs indicate the three motor wires without fixing a routing.
+    for (y = [-1.5, 0, 1.5])
+        hull() {
+            translate([-4, y, 2.2]) sphere(d = 1.2, $fn = 12);
+            translate([-17, y, 2]) sphere(d = 1.2, $fn = 12);
+        }
+}
+
+module motor_rotor() {
     // Open underside and radial openings in the top of the outrunner bell.
     translate([0, 0, 4.2])
         difference() {
@@ -85,12 +98,44 @@ module motor() {
     // The M5 shaft ends at the quoted overall motor length.
     translate([0, 0, bell_height - 0.5]) cylinder(h = motor_height - bell_height + 0.5, d = 5);
 
-    // Short lead stubs indicate the three motor wires without fixing a routing.
-    for (y = [-1.5, 0, 1.5])
-        hull() {
-            translate([-4, y, 2.2]) sphere(d = 1.2, $fn = 12);
-            translate([-17, y, 2]) sphere(d = 1.2, $fn = 12);
-        }
+}
+
+// Each section gives radius, trailing and leading chord coordinates, and thickness.
+// Near the hub, limit the twist to the angle at 10 mm to form a practical root.
+blade_sections = [
+    [2,  -2,   2,   1.4],
+    [5,  -2.2, 2.2, 1.4],
+    [10, -3.9, 3.2, 1.3],
+    [12, -4.5, 3.5, 1.2],
+    [18, -5,   3.3, 1.1],
+    [24, -5,   2.5, 1],
+    [30, -4.4, 2.5, 0.9],
+    [38, -3.7, 2.2, 0.7],
+    [43, -1.8, 1.1, 0.45],
+    [propeller_radius, -0.15, 0.15, 0.2]
+];
+
+function blade_point(section, corner) =
+    let(r = section[0], trailing = section[1], leading = section[2],
+        chord_centre = (trailing + leading) / 2,
+        y = corner == 0 ? trailing : corner == 2 ? leading : chord_centre,
+        thickness_offset = corner == 1 ? -section[3] / 2 : corner == 3 ? section[3] / 2 : 0,
+        pitch_angle = atan(propeller_pitch / (2 * PI * max(r, 10))))
+    [r, y, 1 + y * tan(pitch_angle) + thickness_offset];
+
+module blade() {
+    points = [for (section = blade_sections, corner = [0 : 3]) blade_point(section, corner)];
+    last = 4 * (len(blade_sections) - 1);
+    faces = concat(
+        [[3, 2, 1], [3, 1, 0]],
+        [for (i = [0 : len(blade_sections) - 2], j = [0 : 3],
+              triangle = [0 : 1])
+            let(a = 4 * i + j, b = 4 * i + (j + 1) % 4,
+                c = 4 * (i + 1) + (j + 1) % 4, d = 4 * (i + 1) + j)
+            triangle == 0 ? [a, b, c] : [a, c, d]],
+        [[last, last + 1, last + 2], [last, last + 2, last + 3]]
+    );
+    polyhedron(points = points, faces = faces, convexity = 10);
 }
 
 module propeller() {
@@ -101,12 +146,7 @@ module propeller() {
     translate([0, 0, 8]) cylinder(h = 0.8, d1 = 7.8, d2 = 7.2);
     for (angle = [0, 180])
         rotate([0, 0, angle])
-            linear_extrude(height = 2)
-                polygon([
-                    [2, -2], [12, -4.5], [24, -5], [38, -3.7],
-                    [propeller_radius, 0], [42, 1.8], [34, 2.5],
-                    [16, 3.5], [2, 2]
-                ]);
+            blade();
 }
 
 module equipment() {
@@ -140,14 +180,36 @@ module equipment() {
     translate([0, puck_y, 56]) navigation_puck();
 }
 
-body();
-equipment();
-for (x = [-1, 1], y = [-1, 1])
-    scale([x, y, 1]) landing_foot();
+// The moving mesh is authored around its shaft pivot at the propeller blade plane.
+module rotor() {
+    translate([0, 0, motor_base_z - propeller_base_z]) motor_rotor();
+    propeller();
+}
 
-for (i = [0 : arm_count - 1])
-    rotate([0, 0, i * 360 / arm_count]) {
-        arm();
-        translate([motor_radius, 0, motor_base_z]) motor();
-        translate([motor_radius, 0, propeller_base_z]) propeller();
-    }
+module fixed_assembly() {
+    body();
+    equipment();
+    for (x = [-1, 1], y = [-1, 1])
+        scale([x, y, 1]) landing_foot();
+
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count]) {
+            arm();
+            translate([motor_radius, 0, motor_base_z]) motor_stator();
+        }
+}
+
+module rotors() {
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count])
+            translate([motor_radius, 0, propeller_base_z])
+                if (i % 2 == 1)
+                    mirror([0, 1, 0]) rotor();
+                else
+                    rotor();
+}
+
+if (!animation_export) {
+    fixed_assembly();
+    rotors();
+}
