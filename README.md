@@ -2,6 +2,8 @@
 
 This project is a workbench for designing a multirotor drone. The current model is a stationary hexacopter concept based on the six EMAX RS1606-3300KV motors on hand. See the [motor inventory](docs/hardware/motors.md). The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
 
+![Hexacopter in the design workbench with callouts for the flight controller, navigation puck, battery pack, and a motor](docs/viewer/component-labels.png)
+
 ## Run the workbench
 
 On Linux with Make and Docker Compose installed, start the workbench from the repository root.
