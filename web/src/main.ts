@@ -7,6 +7,37 @@ function element<T extends HTMLElement = HTMLElement>(id: string): T {
   return document.getElementById(id) as T
 }
 
+const themeButton = element<HTMLButtonElement>('theme')
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+const root = document.documentElement
+let updateViewportTheme: ((dark: boolean) => void) | undefined
+
+function isDarkTheme() {
+  const theme = root.dataset.theme
+  return theme ? theme === 'dark' : systemTheme.matches
+}
+
+function updateTheme() {
+  const dark = isDarkTheme()
+  themeButton.setAttribute('aria-pressed', String(dark))
+  updateViewportTheme?.(dark)
+}
+
+themeButton.onclick = () => {
+  const theme = isDarkTheme() ? 'light' : 'dark'
+  root.dataset.theme = theme
+  try {
+    localStorage.setItem('design-bench-theme', theme)
+  } catch {
+    // The choice still applies to this page when storage is unavailable.
+  }
+  updateTheme()
+}
+systemTheme.addEventListener('change', () => {
+  if (!root.dataset.theme) updateTheme()
+})
+updateTheme()
+
 async function start() {
   const geometry = await new STLLoader().loadAsync('/compiled/model.stl')
 
@@ -16,7 +47,8 @@ async function start() {
   stage.appendChild(renderer.domElement)
   renderer.domElement.setAttribute('aria-label', '3D model')
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0xe5eae5)
+  const background = new THREE.Color()
+  scene.background = background
   const camera = new THREE.PerspectiveCamera(35, 1, .0001, 100)
   camera.up.set(0, 0, 1)
   const controls = new OrbitControls(camera, renderer.domElement)
@@ -44,16 +76,28 @@ async function start() {
   const tile = document.createElement('canvas')
   tile.width = tile.height = 64
   const ink = tile.getContext('2d')!
-  ink.fillStyle = '#e5eae5'
-  ink.fillRect(0, 0, 64, 64)
-  ink.fillStyle = '#b6c5b9'
-  ink.fillRect(0, 0, 2, 64)
-  ink.fillRect(0, 0, 64, 2)
   const texture = new THREE.CanvasTexture(tile)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.repeat.set(120, 120)
   texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8)
+
+  function applyViewportTheme(dark: boolean) {
+    const fill = getComputedStyle(stage.parentElement!).backgroundColor
+    background.setStyle(fill)
+    ink.fillStyle = fill
+    ink.fillRect(0, 0, 64, 64)
+    ink.fillStyle = dark ? '#40564b' : '#b6c5b9'
+    ink.fillRect(0, 0, 2, 64)
+    ink.fillRect(0, 0, 64, 2)
+    texture.needsUpdate = true
+  }
+  applyViewportTheme(isDarkTheme())
+  updateViewportTheme = dark => {
+    applyViewportTheme(dark)
+    render()
+  }
+
   const grid = new THREE.Mesh(new THREE.PlaneGeometry(stepMm * 120, stepMm * 120),
     new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }))
   grid.position.set(Math.round(centre.x / stepMm) * stepMm, Math.round(centre.y / stepMm) * stepMm, floorZ)
