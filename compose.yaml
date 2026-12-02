@@ -8,6 +8,7 @@ services:
     working_dir: /workspace
     volumes:
       - ./cad:/workspace/cad:ro
+      - ./designs/parts:/workspace/designs/parts:ro
       - ./formal:/workspace/formal:ro
       - ./compiled:/workspace/compiled
 

@@ -52,7 +52,9 @@ We do not need arge numbers of CLI flags or config settings that aren't yet bein
 
 ## Docker Guidelines
 
-In general, most of the design output should be in version control. Agents may use a Postgresql database and Docker volume
+Keep the design sources in version control. The Makefile generates the meshes and metadata under `compiled/`, which Git ignores.
+
+Agents may use a Postgresql database and Docker volume
 mount, if desired, but this should not be where the specs for the drone are stored. A database would be more appropriate
 for RL work, for example.
 
