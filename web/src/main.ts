@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { setupComponentLabels } from './component-labels'
+import { loadRotorAnimation, setupRotorAnimation } from './rotor-animation'
 import './style.css'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -40,9 +41,12 @@ systemTheme.addEventListener('change', () => {
 updateTheme()
 
 async function start() {
-  const geometry = await new STLLoader().loadAsync('/compiled/model.stl')
+  const material = new THREE.MeshStandardMaterial({ color: '#647c80', roughness: .64, metalness: .12 })
+  const animation = await loadRotorAnimation(material)
+  const model = animation?.group ?? new THREE.Mesh(await new STLLoader().loadAsync('/compiled/model.stl'), material)
 
   const stage = element('stage')
+  if (animation) stage.parentElement!.classList.add('has-rotors')
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   stage.appendChild(renderer.domElement)
@@ -58,11 +62,9 @@ async function start() {
     renderer.render(scene, camera)
     updateLabels()
   }
-  const material = new THREE.MeshStandardMaterial({ color: '#647c80', roughness: .64, metalness: .12 })
-  const mesh = new THREE.Mesh(geometry, material)
-  scene.add(mesh)
+  scene.add(model)
 
-  const bounds = new THREE.Box3().setFromObject(mesh)
+  const bounds = new THREE.Box3().setFromObject(model, true)
   const centre = bounds.getCenter(new THREE.Vector3())
   const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius
   if (!(radius > 0)) throw new Error('The model has no measurable extent.')
@@ -145,6 +147,8 @@ async function start() {
     element('grid-scale').hidden = !grid.visible
     render()
   }
+
+  if (animation) setupRotorAnimation(animation, () => renderer.render(scene, camera))
 
   element('viewport-message').hidden = true
 }

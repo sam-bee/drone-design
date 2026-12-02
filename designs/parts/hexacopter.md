@@ -1,11 +1,27 @@
-# Static hexacopter
+# Hexacopter
 
-Use millimetres with +Z up. Centre the body at the XY origin and point the nose along −Y, between two arms. Keep all six propellers stationary.
+Use millimetres with +Z up. Centre the body at the XY origin and point the nose along −Y, between two arms. Keep the airframe fixed while the six rotors turn independently.
 
 - Shape the body as a low hexagon, 70 mm across its corners, with a beveled underside and a raised top plate with three shallow slots.
 - Space six tapered arms every 60°, starting at +X. Put each motor centre 120 mm from the origin.
-- Start each motor at Z = 22 mm. Seat the fixed two-blade propeller on top of the bell, with the blades between Z = 40 and 42 mm. Each propeller is 90 mm across and aligned with its arm. The opposing outer tips span 330 mm along X.
+- Start each motor at Z = 22 mm. Seat the two-blade propeller on top of the bell. Each propeller is 90 mm across and aligned with its arm at rest. The opposing outer tips then span 330 mm along X.
 - Give the body four short landing feet, with their bottoms on Z = 0 mm.
+
+## Rotor directions
+
+The preview follows ArduPilot’s **Hexa X** layout. Read the table looking down from above the aircraft, with its nose pointing away from you. In the CAD coordinates, aircraft left is +X and aircraft right is −X. The battery is at the nose. [ArduPilot Hexa frame diagrams](https://ardupilot.org/copter/docs/connect-escs-and-motors.html#hexa-frames) · [ArduPilot Hexa X motor allocation](https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.3/libraries/AP_Motors/AP_MotorsMatrix.cpp#L741-L751)
+
+| Position | Left rotor | Right rotor |
+| --- | --- | --- |
+| Front | Clockwise | Anticlockwise |
+| Middle | Anticlockwise | Clockwise |
+| Rear | Clockwise | Anticlockwise |
+
+![Rotor preview with the front-left rotor stopped, the front-right at 60 RPM and the other four at 30 RPM](../../docs/viewer/rotor-preview.webp)
+
+Each blade’s leading edge sits higher than its trailing edge in the direction it turns. The blades twist from about 34° above the rotation plane at 12 mm from the shaft to 19° at 24 mm and 12° at 38 mm. The clockwise rotors use the mirror image of the anticlockwise blades. The pitch chosen for this model is 2 inches (50.8 mm of geometric advance per turn). Gemfan specifies this pitch for a comparable 89.5 mm three-blade propeller. The project has no measured pitch for the physical propellers. [Gemfan 3520 specifications](https://www.gemfanhobby.com/3520-hurricane-pc-3-blade-t-mount.html) · [NASA on propeller twist](https://www.grc.nasa.gov/www/k-12/airplane/propeller.html)
+
+On a fixed-pitch hexacopter, the controller combines a total thrust request with roll, pitch and yaw torque requests to set each motor’s output. A thrust difference across the airframe can create roll or pitch. The two spin groups exert opposite reaction torques on the body. Those torques cancel when balanced, and a difference between them produces yaw. The preview lets you prescribe shaft speeds directly and inspect the motion on a fixed frame. [PX4 control allocation](https://docs.px4.io/main/en/concept/control_allocation) · [ArduPilot Hexa X motor allocation](https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.3/libraries/AP_Motors/AP_MotorsMatrix.cpp#L741-L751)
 
 ## Components visible in the model
 
@@ -19,4 +35,4 @@ Use millimetres with +Z up. Centre the body at the XY origin and point the nose 
 
 **Battery.** The inventory records a retaining strap, power leads and an XT-family connector. The pack itself is unidentified. Use a 62 × 26 × 20 mm illustrative pack lying across the nose tray at Y = −46 mm. Rounded wrap, folded ends, a wide strap with a folded tab and a short pair of leads make it recognisable in the single-colour viewer. The pack envelope and plug shape are provisional. Its cell count, capacity and connector variant are unknown.
 
-The airframe, propellers, component positions and supports are choices for this stationary display model. The two CUAV identifications still need confirmation from the physical labels.
+The airframe, propellers, component positions and supports are choices for this display model. The two CUAV identifications still need confirmation from the physical labels.

@@ -1,6 +1,6 @@
 # Drone design
 
-This project is a workbench for designing a multirotor drone. The current model is a stationary hexacopter concept based on the six EMAX RS1606-3300KV motors on hand. See the [motor inventory](docs/hardware/motors.md). The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
+This project is a workbench for designing a multirotor drone. The current model is a hexacopter with six independently animated rotors, based on the six EMAX RS1606-3300KV motors on hand. See the [motor inventory](docs/hardware/motors.md). The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
 
 ![Hexacopter in the design workbench with callouts for the flight controller, navigation puck, battery pack, and a motor](docs/viewer/component-labels.png)
 
@@ -18,6 +18,8 @@ Use **Dark mode** in the header to switch themes. The viewer follows your device
 
 Select **Labels** to show callouts anchored to components in the model. Labels start off. Select **Labels** again to hide them. [See the labeled view](docs/viewer/component-labels.png).
 
+Select **Play rotors** to start the preview. Each rotor starts at 30 RPM so you can follow a blade by eye. Try setting the front-left rotor to 0 RPM and the front-right one to 60 RPM while the others turn. **Pause rotors** holds their current positions. The [hexacopter design note](designs/parts/hexacopter.md#rotor-directions) identifies the spin direction at each arm.
+
 To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
 
 ### GPU requirements
@@ -31,6 +33,8 @@ The current workbench runs without CUDA. To view a model, use a browser with Web
 3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated model. The generated `compiled/model.stl` and its companion files are ignored by Git.
 
 An optional `designs/parts/<design>.labels.json` file supplies the viewer's callouts as an array of objects with `name`, `detail`, and `anchor` fields. Each `anchor` is an `[x, y, z]` position in the STL's millimetre coordinates. `make design` exports this file as `compiled/model.labels.json` alongside the mesh. Component names and descriptions come from the design metadata, so the viewer can display labels for different designs.
+
+For a design with a `formal/parts/<design>.animation.scad` file, the same command also exports a fixed body, a reusable rotor mesh and a placement manifest. The manifest supplies each rotor’s name, shaft centre in millimetres, starting angle about +Z, spin direction viewed from above and blade mirroring. Designs that supply only the complete STL open in the static viewer.
 
 ## Containers
 
