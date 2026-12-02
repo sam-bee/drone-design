@@ -1,6 +1,8 @@
 # Drone design
 
-This project is a workbench for designing a multirotor drone. A quadcopter and a hexacopter are both possibilities. The current example is a stationary 20 mm cube you can use to try the CAD workflow. The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
+This project is a workbench for designing a multirotor drone. A quadcopter and a hexacopter are both possibilities. The hexacopter option would use all six EMAX RS1606-3300KV motors on hand. See the [motor inventory](docs/hardware/motors.md).
+
+The current example is a stationary 20 mm cube you can use to try the CAD workflow. The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
 
 ## Run the workbench
 
