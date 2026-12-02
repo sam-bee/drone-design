@@ -27,3 +27,4 @@ down build: | .env
 
 test: design
 	docker compose exec -T cad awk -f cad/test-hexacopter.awk compiled/model.stl
+	docker compose exec -T dev-tools node cad/test-rotor-exports.js
