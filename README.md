@@ -12,6 +12,8 @@ make up
 
 Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
 
+Use **Dark mode** in the header to switch themes. The viewer follows your device’s theme until you choose one, then remembers your choice in this browser.
+
 Select **Labels** to show callouts anchored to components in the model. Labels start off. Select **Labels** again to hide them. [See the labeled view](docs/viewer/component-labels.png).
 
 To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
