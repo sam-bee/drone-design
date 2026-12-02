@@ -17,6 +17,8 @@ selects a design. Give the workbench a stable application title and let the view
 ## Version Control
 
 Please use feature branches and pull requests, and seek code review from the operator, unless otherwise directed.
+Open pull requests as ready for review by default. Use a draft pull request only when the operator specifically asks for
+a draft.
 
 Commits should be short and atomic where practical. Commit messages should typically be short, and should be of the
 following format:
