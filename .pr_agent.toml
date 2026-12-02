@@ -1,5 +1,6 @@
 [config]
 model = "deepseek/deepseek-flash"
+reasoning_effort = "low"
 fallback_models = []
 repo_context_files = ["AGENTS.md", ".agents/skills/code-review/SKILL.md"]
 
