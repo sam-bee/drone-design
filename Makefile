@@ -13,7 +13,7 @@ design: up
 	@mkdir -p compiled
 	@set -e; stage=$$(mktemp -d compiled/.export-XXXXXX); \
 	trap 'rm -rf "$$stage"' EXIT; \
-	docker compose exec -T --user "$$(id -u):$$(id -g)" cad openscad --hardwarnings --export-format asciistl -o "$$stage/model.stl" formal/parts/cube.scad; \
+	docker compose exec -T --user "$$(id -u):$$(id -g)" cad openscad --hardwarnings --export-format asciistl -o "$$stage/model.stl" formal/parts/hexacopter.scad; \
 	mv "$$stage/model.stl" compiled/model.stl
 
 build:
@@ -25,4 +25,4 @@ up down build rebuild: | .env
 	cp -n .env.example .env
 
 test: design
-	docker compose exec -T cad awk -f cad/test-cube.awk compiled/model.stl
+	docker compose exec -T cad awk -f cad/test-hexacopter.awk compiled/model.stl
