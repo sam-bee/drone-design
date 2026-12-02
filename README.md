@@ -12,6 +12,8 @@ make up
 
 Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
 
+Select **Labels** to show callouts anchored to components in the model. Labels start off. Select **Labels** again to hide them. [See the labeled view](docs/viewer/component-labels.png).
+
 To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
 
 ### GPU requirements
@@ -23,6 +25,8 @@ The current workbench runs without CUDA. To view a model, use a browser with Web
 1. The designer describes the shape, dimensions and placement in Markdown. The [hexacopter design note](designs/parts/hexacopter.md) gives the arm layout, motor and propeller sizes, and landing foot placement.
 2. The [interpret-design skill](.agents/skills/interpret-design/SKILL.md) guides the agent through the OpenSCAD change. The designer reviews the diff and any dimensions the agent chose. The current design is in [hexacopter.scad](formal/parts/hexacopter.scad).
 3. `make design` runs OpenSCAD on the accepted source and exports a triangle mesh in millimetres. Reload the viewer to inspect the updated [model.stl](compiled/model.stl).
+
+An optional `designs/parts/<design>.labels.json` file supplies the viewer's callouts as an array of objects with `name`, `detail`, and `anchor` fields. Each `anchor` is an `[x, y, z]` position in the STL's millimetre coordinates. `make design` exports this file as `compiled/model.labels.json` alongside the mesh. Component names and descriptions come from the design metadata, so the viewer can display labels for different designs.
 
 ## Containers
 

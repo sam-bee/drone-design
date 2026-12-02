@@ -45,3 +45,23 @@ footer span:last-child { font-family: var(--mono); }
   .viewport { height: clamp(320px, 52dvh, 580px); }
   footer { align-items: flex-start; }
 }
+
+.tools button[hidden] { display: none; }
+#component-labels { position: absolute; inset: 0; pointer-events: none; }
+#component-labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#component-labels polyline { fill: none; stroke: #486658; stroke-width: 1.5; }
+#component-labels circle { fill: #f8fbf6; stroke: #345244; stroke-width: 1.5; }
+.component-callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 7px 11px;
+  border: 1px solid #98aca0;
+  border-radius: 5px;
+  background: #f7f9f5;
+  color: #40564a;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.component-callout strong { display: block; font-size: 15px; font-weight: 600; color: #213a2e; }

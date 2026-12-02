@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
+import { setupComponentLabels } from './component-labels'
 import './style.css'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -20,7 +21,11 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(35, 1, .0001, 100)
   camera.up.set(0, 0, 1)
   const controls = new OrbitControls(camera, renderer.domElement)
-  const render = () => renderer.render(scene, camera)
+  const updateLabels = setupComponentLabels(camera, element('component-labels'), element<HTMLButtonElement>('labels'))
+  const render = () => {
+    renderer.render(scene, camera)
+    updateLabels()
+  }
   const material = new THREE.MeshStandardMaterial({ color: '#647c80', roughness: .64, metalness: .12 })
   const mesh = new THREE.Mesh(geometry, material)
   scene.add(mesh)

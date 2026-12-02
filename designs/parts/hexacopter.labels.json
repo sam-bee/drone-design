@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Motor · 1 of 6",
+    "detail": "EMAX RS1606-3300KV",
+    "anchor": [127.35, -7.35, 33]
+  },
+  {
+    "name": "Flight controller",
+    "detail": "Likely CUAV V5 Nano",
+    "anchor": [-11, 14, 49]
+  },
+  {
+    "name": "Navigation puck",
+    "detail": "Likely CUAV NEO V2",
+    "anchor": [0, 46, 72]
+  },
+  {
+    "name": "Battery pack",
+    "detail": "Illustrative size",
+    "anchor": [-15, -46, 44.8]
+  }
+]
