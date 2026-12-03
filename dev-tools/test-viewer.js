@@ -5,6 +5,8 @@ async page => {
   await page.route('**/compiled/model.labels.json', route => route.fulfill({
     json: [{ name: 'Test component', detail: 'Label fixture', anchor: [0, 0, 20] }]
   }));
+  // Keep /ws silent so a live playing simulator does not saturate software WebGL during screenshots.
+  await page.routeWebSocket('**/ws', () => {});
   await page.reload();
 
   const check = (condition, message) => { if (!condition) throw new Error(message); };
@@ -20,6 +22,10 @@ async page => {
 
   await componentLabels.waitFor({ state: 'visible' });
   await weightToggle.waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Default angle' }).waitFor({ state: 'visible' });
+  const compBox = await componentLabels.boundingBox();
+  const weightBox = await weightToggle.boundingBox();
+  check(weightBox.y > compBox.y + compBox.height / 2, 'Expected Labels checkboxes in a vertical list');
   check(!(await componentLabels.isChecked()), 'Component names should start unchecked');
   check(!(await weightToggle.isChecked()), 'Weight should start unchecked');
   check(await weightCallout.isHidden(), 'Weight label should start hidden');

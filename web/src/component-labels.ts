@@ -41,7 +41,7 @@ function createCallout(label: ComponentLabel, layer: HTMLElement, lines: SVGSVGE
   return { anchor: new Vector3(...label.anchor), point: new Vector3(), card, leader, line, dot }
 }
 
-export function setupComponentLabels(
+export async function setupComponentLabels(
   camera: PerspectiveCamera,
   layer: HTMLElement,
   checkbox: HTMLInputElement,
@@ -108,13 +108,12 @@ export function setupComponentLabels(
     })
   }
 
-  void loadLabels().then(labels => {
-    callouts = labels.map(label => createCallout(label, layer, lines))
-    if (callouts.length > 0) {
-      option.hidden = false
-      onAvailable()
-    }
-  })
+  const labels = await loadLabels()
+  callouts = labels.map(label => createCallout(label, layer, lines))
+  if (callouts.length > 0) {
+    option.hidden = false
+    onAvailable()
+  }
   checkbox.addEventListener('change', () => {
     layer.hidden = !checkbox.checked
     update()

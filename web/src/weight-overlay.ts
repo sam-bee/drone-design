@@ -26,7 +26,7 @@ async function loadMassProperties(): Promise<MassProperties | undefined> {
   }
 }
 
-export function setupWeightOverlay(
+export async function setupWeightOverlay(
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
   radius: number,
@@ -76,8 +76,8 @@ export function setupWeightOverlay(
     material.color.set(dark ? '#ff8b6a' : '#c44327')
   }
 
-  void loadMassProperties().then(mass => {
-    if (!mass) return
+  const mass = await loadMassProperties()
+  if (mass) {
     const cg = new THREE.Vector3(...mass.centerOfGravityMm)
     const arrowLength = Math.max(cg.z + 24, radius * 0.42)
     const headLength = arrowLength * 0.24
@@ -112,11 +112,7 @@ export function setupWeightOverlay(
     ready = true
     option.hidden = false
     onAvailable()
-    if (checkbox.checked) {
-      group.visible = true
-      render()
-    }
-  })
+  }
 
   checkbox.addEventListener('change', () => {
     group.visible = ready && checkbox.checked

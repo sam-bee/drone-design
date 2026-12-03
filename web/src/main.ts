@@ -58,21 +58,6 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(35, 1, .0001, 100)
   camera.up.set(0, 0, 1)
   const controls = new OrbitControls(camera, renderer.domElement)
-  const labelControls = element('label-controls')
-  const showLabelControls = () => { labelControls.hidden = false }
-  const updateComponentLabels = setupComponentLabels(
-    camera,
-    element('component-labels'),
-    element<HTMLInputElement>('label-components'),
-    element('label-components-option'),
-    showLabelControls,
-  )
-  let updateWeightLabel = () => {}
-  const render = () => {
-    renderer.render(scene, camera)
-    updateComponentLabels()
-    updateWeightLabel()
-  }
   scene.add(model)
 
   const bounds = new THREE.Box3().setFromObject(model, true)
@@ -81,18 +66,34 @@ async function start() {
   if (!(radius > 0)) throw new Error('The model has no measurable extent.')
   const floorZ = bounds.min.z - radius * .005
 
-  const weightOverlay = setupWeightOverlay(
-    scene,
-    camera,
-    radius,
-    stage.parentElement!,
-    element('weight-label'),
-    element<HTMLInputElement>('label-weight'),
-    element('label-weight-option'),
-    showLabelControls,
-    render,
-  )
-  updateWeightLabel = weightOverlay.update
+  const labelControls = element('label-controls')
+  const showLabelControls = () => { labelControls.hidden = false }
+  let render = () => renderer.render(scene, camera)
+  const [updateComponentLabels, weightOverlay] = await Promise.all([
+    setupComponentLabels(
+      camera,
+      element('component-labels'),
+      element<HTMLInputElement>('label-components'),
+      element('label-components-option'),
+      showLabelControls,
+    ),
+    setupWeightOverlay(
+      scene,
+      camera,
+      radius,
+      stage.parentElement!,
+      element('weight-label'),
+      element<HTMLInputElement>('label-weight'),
+      element('label-weight-option'),
+      showLabelControls,
+      () => render(),
+    ),
+  ])
+  render = () => {
+    renderer.render(scene, camera)
+    updateComponentLabels()
+    weightOverlay.update()
+  }
 
   scene.add(new THREE.HemisphereLight(0xfff5e7, 0xadbfbd, 2))
   const key = new THREE.DirectionalLight(0xfff7e9, 2.4)
