@@ -30,5 +30,5 @@ test: design
 	docker compose exec -T cad awk -f cad/test-hexacopter.awk compiled/model.stl
 	docker compose exec -T dev-tools node cad/test-rotor-exports.js
 	docker compose exec -T dev-tools node cad/test-mass-export.js
-	docker compose exec -T sim /usr/local/bin/test-rotor-kernel
+	docker compose exec -T sim /usr/local/bin/test-physics-engine
 	docker compose exec -T dev-tools node dev-tools/test-sim-ws.js
