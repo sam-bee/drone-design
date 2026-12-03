@@ -3,51 +3,127 @@ use <cuav.scad>
 
 $fn = 36;
 
+// Specified layout and hardware dimensions (mm).
 arm_count = 6;
-body_diameter = 70;
-motor_radius = 120;
-motor_diameter = 20.8;
+propeller_diameter = 101.6;                         // 4 in
+propeller_radius = propeller_diameter / 2;          // 50.8 mm
+rotor_spacing_ratio = 1.59;
+motor_radius = propeller_diameter * rotor_spacing_ratio;  // 161.544 mm (opposing: 323.088 mm)
+motor_diameter = 20.8;                              // EMAX RS1606-3300KV
 motor_height = 28.1;
-motor_base_z = 22;
 bell_height = 17;
-propeller_radius = 45;
-propeller_base_z = motor_base_z + bell_height + 1;
-propeller_pitch = 50.8;
+
+// Provisional monocoque airframe, propeller pitch, and vertical component stack (mm).
+// Structural details, shell thickness, and exact layout will be refined as James's design matures.
+body_waist_radius = 52;                             // Central monocoque waist outer radius
+lower_deck_z = 8;                                   // Level 1: battery bay deck top
+mid_deck_z = 37;                                    // Level 2: flight controller deck top
+upper_deck_z = 61;                                  // Level 3: navigation puck crown top
+arm_pod_diameter = 22;                              // Clears 12x12 mm M2 bolt pattern and 20.8 mm bell
+arm_pod_thickness = 6;
+motor_base_z = 32;
+propeller_base_z = motor_base_z + bell_height + 1;  // 50 mm
+propeller_pitch = 50.8;                             // Provisional 2 in geometric pitch
+foot_radius = 58;                                   // Integrated monocoque landing pad ring radius
+
+battery_pos = [0, 0, lower_deck_z];
+fc_pos = [0, 0, mid_deck_z];
+puck_pos = [0, 0, upper_deck_z];
 
 // The animation entry point sets this while reusing the same geometry and dimensions.
 animation_export = false;
 
-module body() {
-    translate([0, 0, 13])
-        cylinder(h = 5, d1 = 62, d2 = body_diameter, $fn = 6);
-    translate([0, 0, 18])
-        cylinder(h = 8, d = body_diameter, $fn = 6);
+// Sculpted single-piece monocoque central shell with three vertical component levels
+// (lower battery bay, middle flight-controller deck, upper GNSS crown) and wide arched
+// side bays so internal electronics remain visible in the single-colour viewer.
+module monocoque_core() {
     difference() {
-        translate([0, 0, 25])
-            cylinder(h = 9, d1 = 62, d2 = 56, $fn = 6);
-        for (x = [-8, 0, 8])
-            hull() {
-                translate([x, 8, 32]) cylinder(h = 3, d = 3);
-                translate([x, 17, 32]) cylinder(h = 3, d = 3);
-            }
-    }
-}
-
-module landing_foot() {
-    hull() {
-        translate([24, 19, 0]) cylinder(h = 3, d = 12);
-        translate([16, 13, 12]) cylinder(h = 3, d = 8);
-    }
-}
-
-module arm() {
-    translate([0, 0, 16])
-        linear_extrude(height = 7) {
+        // Continuous revolved outer fuselage envelope with smooth belly-to-crown curvature.
+        rotate_extrude($fn = 48)
             polygon([
-                [20, -8], [motor_radius - 25, -5], [motor_radius, -10],
-                [motor_radius, 10], [motor_radius - 25, 5], [20, 8]
+                [0, 5], [40, 5], [46, 8], [50, 15], [body_waist_radius, 24],
+                [51, 33], [49, 43], [46, 51], [40, 57], [32, upper_deck_z],
+                [0, upper_deck_z]
             ]);
-            translate([motor_radius, 0]) circle(d = 24);
+
+        // Hollow internal electronics bay spanning Levels 1 and 2 (clears battery & FC corners).
+        translate([0, 0, lower_deck_z])
+            rotate_extrude($fn = 48)
+                polygon([
+                    [0, 0], [41, 0], [43, 6], [44, 18], [43, 34],
+                    [41, 44], [32, 49.5], [0, 49.5]
+                ]);
+
+        // Six wide arched side openings between the arm-root structural ribs.
+        for (i = [0 : arm_count - 1])
+            rotate([0, 0, i * 360 / arm_count + 30])
+                translate([44, 0, 0])
+                    hull() {
+                        translate([0, -10, 15]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                        translate([0,  10, 15]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                        translate([0,  -8, 46]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                        translate([0,   8, 46]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                    }
+
+        // Shallow underside channel so the battery retaining strap clears the belly cleanly.
+        translate([0, 0, 4.9])
+            cube([13, 30, 1.4], center = true);
+    }
+
+    // Middle flight-controller deck (Level 2) tied seamlessly into the six monocoque shell ribs.
+    translate([0, 0, mid_deck_z - 3]) {
+        hull()
+            for (x = [-17, 17], y = [-26, 26])
+                translate([x, y, 0]) cylinder(h = 3, d = 8, $fn = 20);
+        for (i = [0 : arm_count - 1])
+            rotate([0, 0, i * 360 / arm_count])
+                hull() {
+                    translate([20, 0, 0]) cylinder(h = 3, d = 10, $fn = 16);
+                    translate([45, 0, 0]) cylinder(h = 3, d = 10, $fn = 16);
+                }
+    }
+}
+
+// Smooth integrated landing leg descending from each arm-root waist down to a flat pad on Z = 0.
+module monocoque_foot() {
+    hull() {
+        translate([foot_radius, 0, 0]) cylinder(h = 2, d = 11, $fn = 20);
+        translate([foot_radius - 5, 0, 10]) scale([1.0, 0.9, 1.0]) sphere(d = 8.5, $fn = 16);
+    }
+    hull() {
+        translate([foot_radius - 5, 0, 10]) scale([1.0, 0.9, 1.0]) sphere(d = 8.5, $fn = 16);
+        translate([body_waist_radius - 2, 0, 18]) scale([1.1, 1.3, 1.0]) sphere(d = 12, $fn = 16);
+    }
+}
+
+// Streamlined tapered arm flowing smoothly out of the monocoque waist to the motor pod.
+module monocoque_arm() {
+    // Wide faired root transition blending continuously into the central shell.
+    hull() {
+        translate([body_waist_radius - 4, 0, 24]) scale([0.75, 1.45, 1.05]) sphere(d = 18, $fn = 18);
+        translate([body_waist_radius + 24, 0, 26.5]) scale([0.85, 1.0, 0.72]) sphere(d = 13, $fn = 18);
+    }
+    // Tapered oval-section arm boom spanning out to the 4-inch clearance radius.
+    hull() {
+        translate([body_waist_radius + 24, 0, 26.5]) scale([0.85, 1.0, 0.72]) sphere(d = 13, $fn = 18);
+        translate([motor_radius - 13, 0, motor_base_z - arm_pod_thickness / 2])
+            scale([0.85, 1.0, 0.68]) sphere(d = 10, $fn = 18);
+    }
+    // Smooth flare into the circular motor mount pod.
+    hull() {
+        translate([motor_radius - 13, 0, motor_base_z - arm_pod_thickness / 2])
+            scale([0.85, 1.0, 0.68]) sphere(d = 10, $fn = 18);
+        translate([motor_radius, 0, motor_base_z - arm_pod_thickness])
+            cylinder(h = arm_pod_thickness, d1 = arm_pod_diameter - 3, d2 = arm_pod_diameter, $fn = 32);
+    }
+}
+
+module printed_airframe() {
+    monocoque_core();
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count]) {
+            monocoque_foot();
+            monocoque_arm();
         }
 }
 
@@ -97,21 +173,20 @@ module motor_rotor() {
 
     // The M5 shaft ends at the quoted overall motor length.
     translate([0, 0, bell_height - 0.5]) cylinder(h = motor_height - bell_height + 0.5, d = 5);
-
 }
 
-// Each section gives radius, trailing and leading chord coordinates, and thickness.
-// Near the hub, limit the twist to the angle at 10 mm to form a practical root.
+// Each section gives radius, trailing and leading chord coordinates, and thickness
+// for a 4-inch (101.6 mm) two-blade propeller. Near the hub, limit twist to 10 mm.
 blade_sections = [
-    [2,  -2,   2,   1.4],
+    [2,  -2.0, 2.0, 1.4],
     [5,  -2.2, 2.2, 1.4],
-    [10, -3.9, 3.2, 1.3],
-    [12, -4.5, 3.5, 1.2],
-    [18, -5,   3.3, 1.1],
-    [24, -5,   2.5, 1],
-    [30, -4.4, 2.5, 0.9],
-    [38, -3.7, 2.2, 0.7],
-    [43, -1.8, 1.1, 0.45],
+    [10, -4.0, 3.3, 1.3],
+    [12, -4.7, 3.6, 1.25],
+    [18, -5.3, 3.5, 1.15],
+    [24, -5.4, 2.8, 1.05],
+    [32, -4.8, 2.7, 0.95],
+    [40, -4.1, 2.4, 0.75],
+    [47, -2.2, 1.3, 0.50],
     [propeller_radius, -0.15, 0.15, 0.2]
 ];
 
@@ -147,55 +222,6 @@ module propeller() {
     for (angle = [0, 180])
         rotate([0, 0, angle])
             blade();
-}
-
-battery_pos = [0, -46, 24.8];
-fc_pos = [0, 0, 38];
-puck_pos = [0, 46, 56];
-
-module equipment_supports() {
-    // Low nose tray joined to the body by two rails.
-    pack_y = battery_pos[1];
-    for (x = [-15, 15])
-        hull() {
-            translate([x, -19, 19]) cylinder(h = 4, d = 6);
-            translate([x, pack_y, 21]) cylinder(h = 4, d = 6);
-        }
-    hull()
-        for (x = [-24, 24], y = [-10, 10])
-            translate([x, pack_y + y, 22]) cylinder(h = 3, d = 5);
-
-    // Four pads lift the controller clear of the raised plate.
-    for (x = [-13, 13], y = [-16, 16])
-        translate([x, y, 33]) cylinder(h = 5.2, d = 7);
-
-    // Low tail bracket and short mast keep the puck above the controller.
-    puck_y = puck_pos[1];
-    hull() {
-        for (x = [-9, 9])
-            translate([x, 20, 21]) cylinder(h = 4, d = 6);
-        translate([0, puck_y, 23]) cylinder(h = 4, d = 11);
-    }
-    translate([0, puck_y, 26]) cylinder(h = 4, d1 = 11, d2 = 6);
-    translate([0, puck_y, 29.5]) cylinder(h = 24, d = 5);
-    translate([0, puck_y, 53]) cylinder(h = 3.2, d1 = 6, d2 = 16);
-}
-
-module printed_airframe() {
-    body();
-    equipment_supports();
-    for (x = [-1, 1], y = [-1, 1])
-        scale([x, y, 1]) landing_foot();
-    for (i = [0 : arm_count - 1])
-        rotate([0, 0, i * 360 / arm_count])
-            arm();
-}
-
-module equipment() {
-    equipment_supports();
-    translate(battery_pos) battery_pack();
-    translate(fc_pos) flight_controller();
-    translate(puck_pos) navigation_puck();
 }
 
 // The moving mesh is authored around its shaft pivot at the propeller blade plane.

@@ -39,9 +39,9 @@ const expected = [
 ]
 check(metadata.rotors.length === expected.length, 'Expected six rotors')
 const sections = [
-  { radius: 12, trailingY: -4.5, leadingY: 3.5, angle: 34.0 },
-  { radius: 24, trailingY: -5, leadingY: 2.5, angle: 18.6 },
-  { radius: 38, trailingY: -3.7, leadingY: 2.2, angle: 12.0 }
+  { radius: 12, trailingY: -4.7, leadingY: 3.6, angle: 34.0 },
+  { radius: 24, trailingY: -5.4, leadingY: 2.8, angle: 18.6 },
+  { radius: 40, trailingY: -4.1, leadingY: 2.4, angle: 11.4 }
 ]
 for (const section of sections) {
   const trailing = rotor.find(([x, y]) => Math.abs(x - section.radius) < 0.01 &&
@@ -55,12 +55,12 @@ for (const section of sections) {
   section.trailing = trailing
   section.leading = leading
 }
-check(nearPoint(rotor, [45, 0, 1.1]), 'The rotor mesh should extend 45 mm from its pivot')
+check(nearPoint(rotor, [50.8, 0, 1.1]), 'The rotor mesh should extend 50.8 mm (2 in radius) from its pivot')
 
 for (const [index, [name, angle, direction]] of expected.entries()) {
   const entry = metadata.rotors[index]
   const radians = angle * Math.PI / 180
-  const pivot = [120 * Math.cos(radians), 120 * Math.sin(radians), 40]
+  const pivot = [161.544 * Math.cos(radians), 161.544 * Math.sin(radians), 50]
   check(entry.name === name && entry.angleDeg === angle && entry.direction === direction,
     `Unexpected rotor configuration at ${name}`)
   check(entry.mirrorY === (direction === 'CW'), `Unexpected blade orientation at ${name}`)
@@ -78,7 +78,7 @@ for (const [index, [name, angle, direction]] of expected.entries()) {
     ]
   }
 
-  const tip = transform([45, 0, 1.1])
+  const tip = transform([50.8, 0, 1.1])
   check(nearPoint(complete, tip), `The full model is missing the outer tip at ${name}`)
   check(!nearPoint(body, tip), `The fixed body contains a rotating blade at ${name}`)
 

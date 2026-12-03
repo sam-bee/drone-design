@@ -14,7 +14,7 @@ if (export_part == "metadata") {
     echo(str("airframe\tairframe\t3D-printed airframe\t", airframe_material, "\t",
              airframe_material_density_g_cm3, "\t", airframe_fill_fraction));
     echo(str("part\tmotors\tMotors (EMAX RS1606-3300KV)\t", arm_count, "\t15.8\tEMAX specification (excluding wires)"));
-    echo(str("part\tpropellers\tPropellers (90 mm 2-blade)\t", arm_count, "\t1.5\tEstimated for 3.5-inch polycarbonate propellers with M5 nut"));
+    echo(str("part\tpropellers\tPropellers (101.6 mm / 4 in 2-blade)\t", arm_count, "\t2.0\tEstimated for 4-inch polycarbonate propellers with M5 nut"));
     echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
     echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
     echo("part\tbattery\tBattery pack (illustrative)\t1\t94.0\tMeasured battery pack mass (illustrative envelope)");
