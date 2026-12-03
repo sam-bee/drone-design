@@ -1,4 +1,6 @@
 .playwright-cli/
 /.env
 /compiled/
+/benchmarks/*
+!/benchmarks/.gitkeep
 

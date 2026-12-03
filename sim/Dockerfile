@@ -22,6 +22,11 @@ RUN nvcc -O2 -std=c++20 \
         rotor_kernel.o test_rotor_kernel.cu -o /usr/local/bin/test-rotor-kernel
 
 FROM nvidia/cuda:12.8.0-runtime-ubuntu24.04
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        cuda-nsight-compute-12-8 \
+        cuda-nsight-systems-12-8 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=build /usr/local/bin/drone-sim /usr/local/bin/test-rotor-kernel /usr/local/bin/
 EXPOSE 8091
 CMD ["/usr/local/bin/drone-sim"]

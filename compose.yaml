@@ -24,8 +24,11 @@ services:
     image: drone-design-sim:local
     build: ./sim
     init: true
+    cap_add:
+      - SYS_ADMIN
     volumes:
       - ./compiled:/compiled:ro
+      - ./benchmarks:/benchmarks
     deploy:
       resources:
         reservations:

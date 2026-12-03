@@ -41,7 +41,7 @@ For a design with a `formal/parts/<design>.animation.scad` file, the same comman
 | Service | What it does |
 | --- | --- |
 | `web` | Nginx serves the STL, the TypeScript viewer, and proxies `/ws` to `sim`. Three.js draws the model in the browser. |
-| `sim` | C++/CUDA back-end running on the configured GPU. Steps rotor kinematics on-device and streams state over WebSockets. |
+| `sim` | C++/CUDA back-end running on the configured GPU. Steps rotor kinematics on-device, streams state over WebSockets, and includes Nsight Compute (`ncu`) and Nsight Systems (`nsys`) writing profiles to `benchmarks/`. |
 | `cad` | Runs OpenSCAD on Debian to export the mesh. It also runs the geometry check used by `make test`. |
 | `dev-tools` | Provides an Alpine shell with Playwright CLI and Chromium for inspecting the viewer, plus the Makefile and Compose checks used in CI. |
 
