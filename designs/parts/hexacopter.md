@@ -1,15 +1,31 @@
 # Hexacopter
 
-Use millimetres with +Z up. Centre the body at the XY origin and point the nose along −Y, between two arms. Keep the airframe fixed while the six rotors turn independently.
+Use millimetres with +Z up. Centre the body at the XY origin and point the nose along −Y, between two arms. Keep the airframe fixed in the CAD assembly while the six rotors turn independently.
 
-- Shape the body as a low hexagon, 70 mm across its corners, with a beveled underside and a raised top plate with three shallow slots.
-- Space six tapered arms every 60°, starting at +X. Put each motor centre 120 mm from the origin.
-- Start each motor at Z = 22 mm. Seat the two-blade propeller on top of the bell. Each propeller is 90 mm across and aligned with its arm at rest. The opposing outer tips then span 330 mm along X.
-- Give the body four short landing feet, with their bottoms on Z = 0 mm.
+This CAD model is a simplified digital representation of the physical aircraft James is engineering for visualisation, physics simulation and flight control development. Exact structural geometry, shell thickness, materials and reinforcement will be refined as the physical design develops.
+
+## Geometry
+
+- Retain the symmetrical six-rotor hexacopter layout with fixed vertical rotor axes at 60° intervals, starting at +X.
+- Use 4-inch (**101.6 mm** diameter, **50.8 mm** radius) two-blade propellers, aligned with each arm at rest.
+- Space adjacent rotor centres at **1.59 × propeller diameter** (**161.544 mm**). On a regular hexagon this equals the motor circle radius, giving **323.088 mm** (~323 mm) between opposing motor centres and ~59.9 mm clearance between adjacent blade tips.
+- Overall aircraft span across opposing outer propeller tips is **424.688 mm** (~425 mm) along X.
+- Each arm terminates in a provisional 22 mm motor mount pad (just enclosing the 20.8 mm motor bell and 12 × 12 mm M2 bolt pattern), giving a chassis span excluding propellers of ~345 mm along X (~302 mm along Y; James’s target chassis span is ~330 mm excluding propellers).
+
+## Airframe (provisional monocoque representation)
+
+- Model the chassis as a lightweight, single-piece, 3D-printed **monocoque** integrating the central fuselage and six streamlined arms with smooth transitions between the central waist and each arm boom.
+- Give the central body a sculpted continuous shell (~104 mm outer waist diameter, provisional) with six arched side openings so the internal multi-floor electronics stack remains visible in the single-colour viewer.
+- Provide three vertical levels centred on the XY origin to keep the centre of gravity balanced:
+  - **Level 1 (Z = 8 mm deck top):** lower battery bay integrated with the monocoque belly (with a shallow underside recess clearing the retaining strap above Z = 0).
+  - **Level 2 (Z = 37 mm deck top):** middle flight-controller deck tied into all six structural shell ribs.
+  - **Level 3 (Z = 61 mm crown top):** upper domed canopy collar cradling the navigation puck with unobstructed sky view and vertical separation above the battery and wiring.
+- Blend six integrated landing pads smoothly beneath the arm roots (`r = 58 mm`, provisional) with their flat bottoms on **Z = 0 mm**.
+- Start each motor at **Z = 32 mm** (provisional) and seat the propeller at **Z = 50 mm** (above the 17 mm bell).
 
 ## Rotor directions
 
-The preview follows ArduPilot’s **Hexa X** layout. Read the table looking down from above the aircraft, with its nose pointing away from you. In the CAD coordinates, aircraft left is +X and aircraft right is −X. The battery is at the nose. [ArduPilot Hexa frame diagrams](https://ardupilot.org/copter/docs/connect-escs-and-motors.html#hexa-frames) · [ArduPilot Hexa X motor allocation](https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.3/libraries/AP_Motors/AP_MotorsMatrix.cpp#L741-L751)
+The preview follows ArduPilot’s **Hexa X** layout (matching PX4 Generic Hexarotor X `6001_hexa_x` motor positions and spin directions). Read the table looking down from above the aircraft, with its nose pointing away from you. In the CAD coordinates, aircraft left is +X and aircraft right is −X. [ArduPilot Hexa frame diagrams](https://ardupilot.org/copter/docs/connect-escs-and-motors.html#hexa-frames) · [ArduPilot Hexa X motor allocation](https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.3/libraries/AP_Motors/AP_MotorsMatrix.cpp#L741-L751)
 
 | Position | Left rotor | Right rotor |
 | --- | --- | --- |
@@ -17,43 +33,39 @@ The preview follows ArduPilot’s **Hexa X** layout. Read the table looking down
 | Middle | Anticlockwise | Clockwise |
 | Rear | Clockwise | Anticlockwise |
 
-![Rotor preview with the front-left rotor stopped, the front-right at 60 RPM and the other four at 30 RPM](../../docs/viewer/rotor-preview.webp)
+Each blade’s leading edge sits higher than its trailing edge in the direction it turns. The clockwise rotors use the mirror image of the anticlockwise blades. The provisional blade pitch remains 2 inches (50.8 mm of geometric advance per turn), as the project has no measured pitch for the physical 4-inch propellers. [NASA on propeller twist](https://www.grc.nasa.gov/www/k-12/airplane/propeller.html)
 
-Each blade’s leading edge sits higher than its trailing edge in the direction it turns. The blades twist from about 34° above the rotation plane at 12 mm from the shaft to 19° at 24 mm and 12° at 38 mm. The clockwise rotors use the mirror image of the anticlockwise blades. The pitch chosen for this model is 2 inches (50.8 mm of geometric advance per turn). Gemfan specifies this pitch for a comparable 89.5 mm three-blade propeller. The project has no measured pitch for the physical propellers. [Gemfan 3520 specifications](https://www.gemfanhobby.com/3520-hurricane-pc-3-blade-t-mount.html) · [NASA on propeller twist](https://www.grc.nasa.gov/www/k-12/airplane/propeller.html)
-
-On a fixed-pitch hexacopter, the controller combines a total thrust request with roll, pitch and yaw torque requests to set each motor’s output. A thrust difference across the airframe can create roll or pitch. The two spin groups exert opposite reaction torques on the body. Those torques cancel when balanced, and a difference between them produces yaw. The preview lets you prescribe shaft speeds directly and inspect the motion on a fixed frame. [PX4 control allocation](https://docs.px4.io/main/en/concept/control_allocation) · [ArduPilot Hexa X motor allocation](https://github.com/ArduPilot/ardupilot/blob/Copter-4.6.3/libraries/AP_Motors/AP_MotorsMatrix.cpp#L741-L751)
+On a fixed-pitch hexacopter, the controller combines a total thrust request with roll, pitch and yaw torque requests to set each motor’s output. A thrust difference across the airframe can create roll or pitch. The two spin groups exert opposite reaction torques on the body. Those torques cancel when balanced, and a difference between them produces yaw. [PX4 control allocation](https://docs.px4.io/main/en/concept/control_allocation)
 
 ## Components visible in the model
 
-![Viewer render of the hexacopter with close-ups of the EMAX motor, strapped battery, CUAV flight controller and navigation puck](hexacopter-detail.png)
+**Motors.** The packaging identifies all six as EMAX RS1606-3300KV outrunners (supported propeller diameter 3–4 in). The 28.1 mm length runs from the mounting foot to the tip of the M5 shaft. The bell is 20.8 mm across. Openings in its crown reveal the stator forms below the propeller. A flanged hex nut, a four-lobed foot and three short leads give the motor its profile when viewed from the side. The 12 × 12 mm mounting pattern comes from EMAX. The 17 mm bell-top height and the shape of each opening are estimates from the product photos. [Project motor inventory](../../docs/hardware/motors.md) · [EMAX photos and dimensions](https://shop.emax-usa.com/collections/power-systems/products/rs1606-brushless-racing-motor)
 
-**Motors.** The packaging identifies all six as EMAX RS1606-3300KV outrunners. The 28.1 mm length runs from the mounting foot to the tip of the M5 shaft. The bell is 20.8 mm across. Openings in its crown reveal the stator forms below the propeller. A flanged hex nut, a four-lobed foot and three short leads give the motor its profile when viewed from the side. The 12 × 12 mm mounting pattern comes from EMAX. The 17 mm bell-top height and the shape of each opening are estimates from the product photos. [Project motor inventory](../../docs/hardware/motors.md) · [EMAX photos and dimensions](https://shop.emax-usa.com/collections/power-systems/products/rs1606-brushless-racing-motor)
+**Flight controller.** The box photos and manual suggest a CUAV V5 Nano. Seat the 60 × 40 × 14 mm enclosure centrally on the Level 2 deck (`[0, 0, 37] mm`, provisional), with its long axis pointing fore and aft (orientation mark toward −Y). The case encloses the motion sensors, compass and barometer. [CUAV V5 Nano specifications](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html)
 
-**Flight controller.** The box photos and manual suggest a CUAV V5 Nano. Centre the 60 × 40 × 14 mm enclosure on four pads at Z = 38 mm, with its long axis pointing fore and aft. Recess the socket banks into the top, raise the three-row output header at the rear and put the USB opening on the left. The case encloses the motion sensors, compass and barometer. [CUAV V5 Nano specifications](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html) · [CUAV case photograph](https://raw.githubusercontent.com/cuav/px4_user_guide/master/assets/flight_controller/cuav_v5_nano/v5_nano_01.png)
+**Navigation puck.** The circular unit and its manual suggest a CUAV NEO V2 GNSS receiver and compass. Seat the 60 mm diameter, 16 mm tall puck centrally on the Level 3 monocoque crown (`[0, 0, 61] mm`, provisional) with its head mark pointing toward the nose (−Y). [CUAV NEO V2 specifications and dimensional drawing](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html)
 
-**Navigation puck.** The circular unit and its manual suggest a CUAV NEO V2 GNSS receiver and compass. Set the roughly 60 mm diameter, 16 mm tall puck on a short tail mast, centred at Y = +46 mm with its base at Z = 56 mm. Give the lid two angled indicator windows, an elongated safety button and a small head mark pointing towards the nose. [CUAV NEO V2 specifications and dimensional drawing](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html)
+**Battery.** The inventory records a retaining strap, power leads and an XT-family connector. The pack itself is unidentified, with a measured mass of 94.0 g. Seat the illustrative 62 × 26 × 20 mm pack centrally on the Level 1 belly deck (`[0, 0, 8] mm`, provisional). The pack envelope, cell count, capacity and connector variant remain provisional.
 
-**Battery.** The inventory records a retaining strap, power leads and an XT-family connector. The pack itself is unidentified. Use a 62 × 26 × 20 mm illustrative pack lying across the nose tray at Y = −46 mm. Rounded wrap, folded ends, a wide strap with a folded tab and a short pair of leads make it recognisable in the single-colour viewer. The pack envelope and plug shape are provisional. Its cell count, capacity and connector variant are unknown.
-
-The airframe, propellers, component positions and supports are choices for this display model. The two CUAV identifications still need confirmation from the physical labels.
+The two CUAV identifications still need confirmation from the physical labels. No additional hardware or sensors are included.
 
 ## Mass and centre of gravity
 
 The centre of gravity is a fixed property of the assembled aircraft (independent of propeller rotation), computed at export time from the modelled component centroids and the CAD volume of the 3D-printed airframe. Weight is evaluated in standard downward gravity (`g = 9.81 m/s²`, along `−Z`).
 
-### 3D-printed airframe material
+### 3D-printed airframe material (provisional)
 
-Use **carbon-fibre reinforced PETG (PETG-CF)** for the printed airframe (body, six arms, four landing feet, nose battery tray, flight-controller pads, and tail mast). Neat PETG-CF filament has a density of **1.29 g/cm³**. Because the CAD body is currently modelled as a solid envelope rather than a hollow shell, assume an effective print fill of **50%** (perimeters plus structural infill), giving an effective bulk density of **0.645 g/cm³** across the ~128.6 cm³ printed volume (~83 g).
+Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material estimate until James finalises materials and wall/infill parameters: neat PETG-CF density **1.29 g/cm³** at **50%** effective fill, giving an effective bulk density of **0.645 g/cm³** across the ~169.9 cm³ modelled monocoque volume (~109.6 g).
 
 ### Component masses
 
 | Component | Qty | Unit mass (g) | Total mass (g) | Basis |
 | --- | ---: | ---: | ---: | --- |
-| 3D-printed airframe | 1 | ~83.0 | ~83.0 | Computed from CAD volume at 0.645 g/cm³ (PETG-CF, 1.29 g/cm³ × 50% fill) |
+| 3D-printed monocoque airframe | 1 | ~109.6 | ~109.6 | Provisional: computed from CAD volume (~169.9 cm³) at 0.645 g/cm³ (PETG-CF, 50% fill) |
 | Motors (EMAX RS1606-3300KV) | 6 | 15.8 | 94.8 | EMAX specification, excluding wires ([motor inventory](../../docs/hardware/motors.md)) |
-| Propellers (90 mm 2-blade) | 6 | 1.5 | 9.0 | Estimated for 3.5-inch polycarbonate propellers with M5 nut |
+| Propellers (101.6 mm / 4 in 2-blade) | 6 | 2.0 | 12.0 | Provisional estimate for 4-inch polycarbonate propellers with M5 nut |
 | Flight controller (CUAV V5 Nano) | 1 | 50.0 | 50.0 | [CUAV V5 Nano specification](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html) |
 | Navigation puck (CUAV NEO V2) | 1 | 33.0 | 33.0 | [CUAV NEO V2 specification](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html) |
 | Battery pack (illustrative 62 × 26 × 20 mm) | 1 | 94.0 | 94.0 | Measured battery pack mass (pack dimensions remain illustrative) |
 
-ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~364 g, ~3.57 N). Because the 94 g nose battery outweighs the 33 g tail navigation puck, the centre of gravity sits noticeably forward of the origin along `−Y`.
+ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~393.4 g, ~3.86 N). Stacking the battery, flight controller and navigation puck centrally on Levels 1–3 balances the assembled centre of gravity within 0.2 mm of the XY origin (`[0.2, 0.1, 35.0] mm`).
