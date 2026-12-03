@@ -24,7 +24,7 @@ To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`
 
 ### GPU requirements
 
-The current workbench runs without CUDA. To view a model, use a browser with WebGL 2 enabled. The planned CUDA flight simulator targets the NVIDIA GeForce RTX 4090, RTX 5050 and RTX 5070 Ti. See the [CUDA hardware requirements](docs/simulator/requirements.md#cuda-hardware-requirements) for the build targets.
+The simulator container (`sim`) runs on CUDA and targets the NVIDIA GeForce RTX 4090, RTX 5050 and RTX 5070 Ti (`sm_89` and `sm_120`). See the [CUDA hardware requirements](docs/simulator/requirements.md#cuda-hardware-requirements) for the build targets. On hosts with multiple GPUs, run `make .env` and set `DRONE_DESIGN_GPU_DEVICE` to the index or UUID of the compute GPU (`nvidia-smi -L`) so graphics-only GPUs are left untouched. To view a model, use a browser with WebGL 2 enabled.
 
 ## Project workflow
 
@@ -40,7 +40,8 @@ For a design with a `formal/parts/<design>.animation.scad` file, the same comman
 
 | Service | What it does |
 | --- | --- |
-| `web` | Nginx serves the STL and the TypeScript viewer. Three.js draws the model in the browser. |
+| `web` | Nginx serves the STL, the TypeScript viewer, and proxies `/ws` to `sim`. Three.js draws the model in the browser. |
+| `sim` | C++/CUDA back-end running on the configured GPU. Steps rotor kinematics on-device and streams state over WebSockets. |
 | `cad` | Runs OpenSCAD on Debian to export the mesh. It also runs the geometry check used by `make test`. |
 | `dev-tools` | Provides an Alpine shell with Playwright CLI and Chromium for inspecting the viewer, plus the Makefile and Compose checks used in CI. |
 

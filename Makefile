@@ -4,7 +4,7 @@ up: export-design
 	docker compose up -d --build --pull never --remove-orphans
 
 rebuild: export-design
-	docker compose up -d --build --pull never --remove-orphans --force-recreate web
+	docker compose up -d --build --pull never --remove-orphans --force-recreate web sim
 
 down:
 	docker compose down --remove-orphans
@@ -28,3 +28,5 @@ down build: | .env
 test: design
 	docker compose exec -T cad awk -f cad/test-hexacopter.awk compiled/model.stl
 	docker compose exec -T dev-tools node cad/test-rotor-exports.js
+	docker compose exec -T sim /usr/local/bin/test-rotor-kernel
+	docker compose exec -T dev-tools node dev-tools/test-sim-ws.js

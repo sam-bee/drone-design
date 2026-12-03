@@ -20,6 +20,20 @@ services:
     volumes:
       - ./compiled:/compiled:ro
 
+  sim:
+    image: drone-design-sim:local
+    build: ./sim
+    init: true
+    volumes:
+      - ./compiled:/compiled:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${DRONE_DESIGN_GPU_DEVICE:-0}"]
+              capabilities: [gpu]
+
   dev-tools:
     build: ./dev-tools
     init: true
