@@ -21,6 +21,12 @@
     "name": "Battery pack",
     "detail": "Illustrative size · 94 g",
     "massG": 94,
-    "anchor": [16, -13, 18]
+    "anchor": [24, -13, 18]
+  },
+  {
+    "name": "Optical flow & LiDAR",
+    "detail": "MicoAir MTF-01P · 8 g",
+    "massG": 8,
+    "anchor": [-10, -36.4, 13]
   }
 ]

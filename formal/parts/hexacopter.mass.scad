@@ -18,6 +18,7 @@ if (export_part == "metadata") {
     echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
     echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
     echo("part\tbattery\tBattery pack (illustrative)\t1\t94.0\tMeasured battery pack mass (illustrative envelope)");
+    echo("part\tsensor\tOptical flow & LiDAR (MicoAir MTF-01P)\t1\t8.0\tMicoAir specification");
 } else if (export_part == "airframe") {
     printed_airframe();
 } else if (export_part == "motors") {
@@ -41,4 +42,6 @@ if (export_part == "metadata") {
     translate(puck_pos) navigation_puck();
 } else if (export_part == "battery") {
     translate(battery_pos) battery_pack();
+} else if (export_part == "sensor") {
+    translate(sensor_pos) optical_flow_lidar();
 }

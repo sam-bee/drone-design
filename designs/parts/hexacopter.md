@@ -17,8 +17,8 @@ This CAD model is a simplified digital representation of the physical aircraft J
 - Model the chassis as a lightweight, single-piece, 3D-printed **monocoque** integrating the central fuselage and six streamlined arms with smooth transitions between the central waist and each arm boom.
 - Give the central body a sculpted continuous shell (~104 mm outer waist diameter, provisional) with six arched side openings so the internal multi-floor electronics stack remains visible in the single-colour viewer.
 - Provide three vertical levels centred on the XY origin to keep the centre of gravity balanced:
-  - **Level 1 (Z = 8 mm deck top):** lower battery bay integrated with the monocoque belly (with a shallow underside recess clearing the retaining strap above Z = 0).
-  - **Level 2 (Z = 37 mm deck top):** middle flight-controller deck tied into all six structural shell ribs.
+  - **Level 1 (Z = 8 mm deck top):** lower battery bay integrated with the monocoque belly (with a shallow underside recess clearing the retaining strap above Z = 0), plus a forward ventral sensor bay (`[0, −26, 5] mm`, provisional) with a belly cutout so the downward-facing optical flow & LiDAR module sits flush at `Z = 5 mm` above the ground with an unobstructed 42° downward field of view.
+  - **Level 2 (Z = 37 mm deck top):** middle flight-controller deck tied into all six structural shell ribs (with four `24.3 × 12 mm` bosses descending to suspend the ventral optical sensor).
   - **Level 3 (Z = 61 mm crown top):** upper domed canopy collar cradling the navigation puck with unobstructed sky view and vertical separation above the battery and wiring.
 - Blend six integrated landing pads smoothly beneath the arm roots (`r = 58 mm`, provisional) with their flat bottoms on **Z = 0 mm**.
 - Start each motor at **Z = 32 mm** (provisional) and seat the propeller at **Z = 50 mm** (above the 17 mm bell).
@@ -47,7 +47,9 @@ On a fixed-pitch hexacopter, the controller combines a total thrust request with
 
 **Battery.** The inventory records a retaining strap, power leads and an XT-family connector. The pack itself is unidentified, with a measured mass of 94.0 g. Seat the illustrative 62 × 26 × 20 mm pack centrally on the Level 1 belly deck (`[0, 0, 8] mm`, provisional). The pack envelope, cell count, capacity and connector variant remain provisional.
 
-The two CUAV identifications still need confirmation from the physical labels. No additional hardware or sensors are included.
+**Optical flow & LiDAR sensor.** A downward-facing **MicoAir MTF-01P** 2-in-1 optical flow (PMW3901, 42° FOV, > 8 cm min distance) and 12 m laser ToF LiDAR rangefinder (808 nm, 1.5° FOV, 0.02–12 m indoor / 8 m bright sun, 100 Hz UART with native `Mavlink_px4` support). Dimensions are `33.2 × 20.8 × 16.8 mm` with `24.3 × 12 mm` (`Ø2.5 mm`) mounting holes and a mass of `8.0 g`. Seat it downward-facing in the forward Level 1 ventral bay (`[0, −26, 5] mm`, provisional) with its optical face flush with the belly underside at `Z = 5 mm`. [MicoAir MTF-01P product page](https://www.unmannedtechshop.co.uk/products/mtf-01p-2-in-1-optical-flow-12m-lidar-range-sensor-stop-crashing-into-the-floor)
+
+The two CUAV identifications still need confirmation from the physical labels.
 
 ## Mass and centre of gravity
 
@@ -55,17 +57,18 @@ The centre of gravity is a fixed property of the assembled aircraft (independent
 
 ### 3D-printed airframe material (provisional)
 
-Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material estimate until James finalises materials and wall/infill parameters: neat PETG-CF density **1.29 g/cm³** at **50%** effective fill, giving an effective bulk density of **0.645 g/cm³** across the ~169.9 cm³ modelled monocoque volume (~109.6 g).
+Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material estimate until James finalises materials and wall/infill parameters: neat PETG-CF density **1.29 g/cm³** at **50%** effective fill, giving an effective bulk density of **0.645 g/cm³** across the ~170.1 cm³ modelled monocoque volume (~109.7 g).
 
 ### Component masses
 
 | Component | Qty | Unit mass (g) | Total mass (g) | Basis |
 | --- | ---: | ---: | ---: | --- |
-| 3D-printed monocoque airframe | 1 | ~109.6 | ~109.6 | Provisional: computed from CAD volume (~169.9 cm³) at 0.645 g/cm³ (PETG-CF, 50% fill) |
+| 3D-printed monocoque airframe | 1 | ~109.7 | ~109.7 | Provisional: computed from CAD volume (~170.1 cm³) at 0.645 g/cm³ (PETG-CF, 50% fill) |
 | Motors (EMAX RS1606-3300KV) | 6 | 15.8 | 94.8 | EMAX specification, excluding wires ([motor inventory](../../docs/hardware/motors.md)) |
 | Propellers (101.6 mm / 4 in 2-blade) | 6 | 2.0 | 12.0 | Provisional estimate for 4-inch polycarbonate propellers with M5 nut |
 | Flight controller (CUAV V5 Nano) | 1 | 50.0 | 50.0 | [CUAV V5 Nano specification](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html) |
 | Navigation puck (CUAV NEO V2) | 1 | 33.0 | 33.0 | [CUAV NEO V2 specification](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html) |
 | Battery pack (illustrative 62 × 26 × 20 mm) | 1 | 94.0 | 94.0 | Measured battery pack mass (pack dimensions remain illustrative) |
+| Optical flow & LiDAR (MicoAir MTF-01P) | 1 | 8.0 | 8.0 | MicoAir specification (downward-facing ventral bay) |
 
-ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~393.4 g, ~3.86 N). Stacking the battery, flight controller and navigation puck centrally on Levels 1–3 balances the assembled centre of gravity within 0.2 mm of the XY origin (`[0.2, 0.1, 35.0] mm`).
+ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~401.5 g, ~3.94 N). Stacking the battery, flight controller and navigation puck centrally on Levels 1–3 with the 8 g optical sensor tucked into the forward ventral bay keeps the assembled centre of gravity within 0.4 mm of the XY origin (`[0.2, −0.4, 34.6] mm`).
