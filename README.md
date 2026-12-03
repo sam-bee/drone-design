@@ -12,11 +12,11 @@ On Linux with Make and Docker Compose installed, start the workbench from the re
 make up
 ```
 
-`make up` exports the model before starting the viewer. Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Frame model** to reset the view. Run `make down` to stop the workbench.
+`make up` exports the model before starting the viewer. Open [the viewer at 127.0.0.1:8090](http://127.0.0.1:8090) to see the hexacopter. Drag to orbit, scroll to zoom, or select **Default angle** to reset the view. Run `make down` to stop the workbench.
 
 Use **Dark mode** in the header to switch themes. The viewer follows your device’s theme until you choose one, then remembers your choice in this browser.
 
-Use the **Labels** checkboxes to show or hide overlays on the model. **Component names** shows callouts anchored to individual components (with their masses where known). **Weight** shows the assembled drone’s centre of gravity and a downward weight vector labelled in newtons. Both overlays start off. [See the labeled view](docs/viewer/component-labels.png).
+Use the **Labels** panel beside the viewport to show or hide overlays on the model. **Component names** shows callouts anchored to individual components (with their masses where known). **Weight** shows the assembled drone’s centre of gravity and a downward weight vector labelled in newtons. Both overlays start off. [See the labeled view](docs/viewer/component-labels.png).
 
 Select **Play rotors** to start the preview. Each rotor starts at 30 RPM so you can follow a blade by eye. Try setting the front-left rotor to 0 RPM and the front-right one to 60 RPM while the others turn. **Pause rotors** holds their current positions. The [hexacopter design note](designs/parts/hexacopter.md#rotor-directions) identifies the spin direction at each arm.
 

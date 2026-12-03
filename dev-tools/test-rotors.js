@@ -135,7 +135,7 @@ async page => {
   await page.unroute('**/compiled/model.rotors.json');
   await page.route('**/compiled/model.rotors.json', route => route.fulfill({ status: 404 }));
   await page.reload();
-  await page.getByRole('button', { name: 'Frame model' }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Default angle' }).waitFor({ state: 'visible' });
   await page.waitForFunction(() => !document.querySelector('#frame').disabled);
   check(await panel.isHidden(), 'The animation controls appeared for a static-only design');
   check(await canvas.isVisible(), 'The static-only design did not render');

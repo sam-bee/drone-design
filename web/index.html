@@ -25,8 +25,21 @@
       <div class="titlebar">
         <h1>Model</h1>
         <div class="tools" aria-label="Viewport controls">
-          <div id="label-controls" class="label-toggles" role="group" aria-label="Labels" hidden>
-            <span class="label-toggles-heading">Labels</span>
+          <button id="grid" type="button" aria-pressed="true" disabled><span aria-hidden="true">▦</span> Grid</button>
+          <button id="frame" type="button" disabled><span class="frame-icon" aria-hidden="true"></span> Default angle</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="viewport" aria-label="3D design viewport">
+          <div id="stage"></div>
+          <div id="component-labels" role="group" aria-label="Component labels" hidden></div>
+          <div id="weight-label" class="weight-callout" hidden></div>
+          <div id="viewport-message" role="status">Loading geometry…</div>
+          <div class="view-legend"><span>Perspective</span><span id="grid-scale"></span></div>
+        </section>
+        <aside id="label-controls" class="label-panel" aria-labelledby="label-panel-heading" hidden>
+          <h2 id="label-panel-heading">Labels</h2>
+          <div class="label-list">
             <label id="label-components-option" class="label-toggle" hidden>
               <input id="label-components" type="checkbox" aria-controls="component-labels" />
               Component names
@@ -36,17 +49,8 @@
               Weight
             </label>
           </div>
-          <button id="grid" type="button" aria-pressed="true" disabled><span aria-hidden="true">▦</span> Grid</button>
-          <button id="frame" type="button" disabled><span class="frame-icon" aria-hidden="true"></span> Frame model</button>
-        </div>
+        </aside>
       </div>
-      <section class="viewport" aria-label="3D design viewport">
-        <div id="stage"></div>
-        <div id="component-labels" role="group" aria-label="Component labels" hidden></div>
-        <div id="weight-label" class="weight-callout" hidden></div>
-        <div id="viewport-message" role="status">Loading geometry…</div>
-        <div class="view-legend"><span>Perspective</span><span id="grid-scale"></span></div>
-      </section>
       <footer><span>Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Right-drag to pan</span><span>+Z up</span></footer>
       <section id="rotor-animation" class="rotor-animation" aria-labelledby="rotor-animation-heading" hidden>
         <div class="rotor-animation-header">
