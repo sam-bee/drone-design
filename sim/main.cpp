@@ -12,6 +12,7 @@
 namespace {
 
 constexpr const char* kRotorManifestPath = "/compiled/model.rotors.json";
+constexpr const char* kMassManifestPath = "/compiled/model.mass.json";
 constexpr uint16_t kWebSocketPort = 8091;
 constexpr float kDefaultRpm = 30.0f;
 constexpr double kStepSec = 1.0 / 200.0;
@@ -30,14 +31,20 @@ int main() {
 
     try {
         const RotorConfig cfg = load_rotor_config(kRotorManifestPath);
+        const DroneMassProperties mass = load_mass_properties(kMassManifestPath);
         CudaRotorStepper stepper(cfg.initial_angles_rad, cfg.directions);
 
         SharedState state;
-        state.init(cfg, stepper.gpu_name(), kDefaultRpm);
+        state.init(cfg, mass, stepper.gpu_name(), kDefaultRpm);
 
         std::cout << "CUDA simulator ready on " << stepper.gpu_name()
-                  << " (" << cfg.names.size() << " rotors), WebSocket on port "
-                  << kWebSocketPort << std::endl;
+                  << " (" << cfg.names.size() << " rotors";
+        if (mass.loaded) {
+            std::cout << ", " << (mass.mass_kg * 1000.0) << " g / " << mass.weight_n
+                      << " N, CG=[" << mass.cg_mm[0] << ", " << mass.cg_mm[1] << ", "
+                      << mass.cg_mm[2] << "] mm";
+        }
+        std::cout << "), WebSocket on port " << kWebSocketPort << std::endl;
 
         WebSocketServer ws_server(state, kWebSocketPort);
         std::thread ws_thread([&ws_server]() {

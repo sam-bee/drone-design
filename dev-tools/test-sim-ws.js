@@ -1,3 +1,4 @@
+const fs = require('fs')
 const port = process.env.DRONE_DESIGN_WEB_PORT || '8090'
 const url = `ws://127.0.0.1:${port}/ws`
 const twoPi = 2 * Math.PI
@@ -62,7 +63,12 @@ async function main() {
     check(initial.type === 'state', 'Expected initial state frame')
     check(initial.anglesRad.length === 6, `Expected 6 rotors, got ${initial.anglesRad.length}`)
     check(typeof initial.gpu === 'string' && initial.gpu.length > 0, 'Missing CUDA GPU name in state')
-    console.log(`Connected to simulator WebSocket on ${initial.gpu}`)
+    const expectedMass = JSON.parse(fs.readFileSync('compiled/model.mass.json', 'utf8'))
+    check(initial.mass && Math.abs(initial.mass.weightN - expectedMass.weightN) < 1e-3,
+      `Simulator weightN (${initial.mass?.weightN}) does not match compiled/model.mass.json (${expectedMass.weightN})`)
+    check(initial.mass.centerOfGravityMm.every((v, i) => Math.abs(v - expectedMass.centerOfGravityMm[i]) < 1e-2),
+      'Simulator centerOfGravityMm does not match compiled/model.mass.json')
+    console.log(`Connected to simulator WebSocket on ${initial.gpu} (${initial.mass.weightN.toFixed(2)} N)`)
 
     // Ensure paused before setting test RPMs.
     ws.send(JSON.stringify({ type: 'pause' }))

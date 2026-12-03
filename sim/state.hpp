@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cmath>
 #include <condition_variable>
 #include <cstdint>
@@ -10,6 +11,46 @@
 #include <vector>
 
 #include <nlohmann/json.hpp>
+
+struct DroneMassProperties {
+    bool loaded = false;
+    double mass_kg = 0.0;
+    double gravity_mps2 = 9.81;
+    double weight_n = 0.0;
+    std::array<double, 3> cg_mm = {0.0, 0.0, 0.0};
+};
+
+inline DroneMassProperties load_mass_properties(const std::string& path) {
+    std::ifstream file(path);
+    if (!file) {
+        return {};
+    }
+
+    nlohmann::json doc;
+    file >> doc;
+    const double total_mass_g = doc.at("totalMassG").get<double>();
+    const double gravity_mps2 = doc.at("gravityMps2").get<double>();
+    const double weight_n = doc.at("weightN").get<double>();
+    const auto& cg = doc.at("centerOfGravityMm");
+    if (!cg.is_array() || cg.size() != 3) {
+        throw std::runtime_error("Invalid centerOfGravityMm in mass file: " + path);
+    }
+
+    DroneMassProperties props;
+    props.loaded = true;
+    props.mass_kg = total_mass_g / 1000.0;
+    props.gravity_mps2 = gravity_mps2;
+    props.weight_n = weight_n;
+    for (size_t i = 0; i < 3; ++i) {
+        props.cg_mm[i] = cg.at(i).get<double>();
+    }
+    if (!std::isfinite(props.mass_kg) || props.mass_kg <= 0.0 ||
+        !std::isfinite(props.weight_n) || props.weight_n <= 0.0 ||
+        !std::isfinite(props.cg_mm[0]) || !std::isfinite(props.cg_mm[1]) || !std::isfinite(props.cg_mm[2])) {
+        throw std::runtime_error("Non-finite or non-positive mass properties in: " + path);
+    }
+    return props;
+}
 
 struct RotorConfig {
     std::vector<std::string> names;
@@ -58,6 +99,7 @@ struct SimSnapshot {
     std::string gpu_name;
     std::vector<float> rpms;
     std::vector<float> angles_rad;
+    DroneMassProperties mass;
 };
 
 struct SharedState {
@@ -74,7 +116,10 @@ struct SharedState {
     // read by the WebSocket thread.
     SimSnapshot snapshot;
 
-    void init(const RotorConfig& cfg, const std::string& gpu_name, float default_rpm) {
+    void init(const RotorConfig& cfg,
+              const DroneMassProperties& mass,
+              const std::string& gpu_name,
+              float default_rpm) {
         std::lock_guard<std::mutex> lock(mutex);
         commanded_rpms.assign(cfg.names.size(), default_rpm);
         rpms_dirty = true;
@@ -84,6 +129,7 @@ struct SharedState {
         snapshot.gpu_name = gpu_name;
         snapshot.rpms = commanded_rpms;
         snapshot.angles_rad = cfg.initial_angles_rad;
+        snapshot.mass = mass;
     }
 
     void set_playing(bool value) {
