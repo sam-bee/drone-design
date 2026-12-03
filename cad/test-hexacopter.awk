@@ -38,6 +38,12 @@ $1 == "vertex" {
         if (near(x, 31, 0.3)) pack_right = 1
     }
 
+    # Both ends of the MTF-01P optical flow & LiDAR module in the forward ventral bay (Z = 5..21.8 mm).
+    if (near(y, -26, 10.6) && z >= 5 && z <= 22) {
+        if (near(x, -16.6, 0.3)) sensor_left = 1
+        if (near(x, 16.6, 0.3)) sensor_right = 1
+    }
+
     # Points on all four sides of the top rim establish the navigation puck on Level 3 (Z = 61..77 mm).
     puck_radius = sqrt(x * x + y * y)
     if (z >= 73.5 && z <= 77.2 && puck_radius >= 27 && puck_radius <= 30.5) {
@@ -92,6 +98,10 @@ END {
     }
     if (!pack_left || !pack_right) {
         print "Expected the battery pack on Level 1"
+        failed = 1
+    }
+    if (!sensor_left || !sensor_right) {
+        print "Expected the MTF-01P optical flow & LiDAR sensor in the forward ventral bay"
         failed = 1
     }
     if (!puck_left || !puck_right || !puck_front || !puck_rear) {
