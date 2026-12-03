@@ -20,7 +20,7 @@ check(mass.airframe && typeof mass.airframe === 'object', 'Missing airframe prop
 near(mass.airframe.materialDensityGPerCm3, 1.29, 1e-4, 'airframe material density')
 near(mass.airframe.fillFraction, 0.5, 1e-4, 'airframe fill fraction')
 near(mass.airframe.effectiveDensityGPerCm3, 0.645, 1e-4, 'airframe effective density')
-check(mass.airframe.volumeCm3 > 100 && mass.airframe.volumeCm3 < 160,
+check(mass.airframe.volumeCm3 > 120 && mass.airframe.volumeCm3 < 220,
   `Unexpected airframe volume: ${mass.airframe.volumeCm3} cm^3`)
 near(mass.airframe.massG, mass.airframe.volumeCm3 * mass.airframe.effectiveDensityGPerCm3, 0.05,
   'airframe mass = volume * effective density')
@@ -43,12 +43,11 @@ near(mass.centerOfGravityMm[0], mx / sumMass, 0.02, 'CG X')
 near(mass.centerOfGravityMm[1], my / sumMass, 0.02, 'CG Y')
 near(mass.centerOfGravityMm[2], mz / sumMass, 0.02, 'CG Z')
 
-// Physical sanity checks: the 94 g nose battery pulls CG toward -Y, X stays near centre,
-// and Z sits inside the airframe/electronics stack.
+// Physical sanity checks: central multi-floor component stacking keeps CG balanced
+// near the XY origin while Z sits inside the monocoque electronics envelope.
 check(Math.abs(mass.centerOfGravityMm[0]) < 2, `CG X should be near centre, got ${mass.centerOfGravityMm[0]}`)
-check(mass.centerOfGravityMm[1] < -4 && mass.centerOfGravityMm[1] > -15,
-  `CG Y should sit forward toward -Y nose, got ${mass.centerOfGravityMm[1]}`)
-check(mass.centerOfGravityMm[2] > 20 && mass.centerOfGravityMm[2] < 45,
+check(Math.abs(mass.centerOfGravityMm[1]) < 2, `CG Y should be near centre, got ${mass.centerOfGravityMm[1]}`)
+check(mass.centerOfGravityMm[2] > 20 && mass.centerOfGravityMm[2] < 50,
   `CG Z should lie within the body/electronics envelope, got ${mass.centerOfGravityMm[2]}`)
 
 console.log(`Mass and CG checks passed (${mass.totalMassG.toFixed(1)} g, ${mass.weightN.toFixed(2)} N, CG=[${mass.centerOfGravityMm.join(', ')}] mm).`)
