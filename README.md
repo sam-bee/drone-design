@@ -16,7 +16,7 @@ make up
 
 Use **Dark mode** in the header to switch themes. The viewer follows your device’s theme until you choose one, then remembers your choice in this browser.
 
-Select **Labels** to show callouts anchored to components in the model. Labels start off. Select **Labels** again to hide them. [See the labeled view](docs/viewer/component-labels.png).
+Use the **Labels** checkboxes to show or hide overlays on the model. **Component names** shows callouts anchored to individual components (with their masses where known). **Weight** shows the assembled drone’s centre of gravity and a downward weight vector labelled in newtons. Both overlays start off. [See the labeled view](docs/viewer/component-labels.png).
 
 Select **Play rotors** to start the preview. Each rotor starts at 30 RPM so you can follow a blade by eye. Try setting the front-left rotor to 0 RPM and the front-right one to 60 RPM while the others turn. **Pause rotors** holds their current positions. The [hexacopter design note](designs/parts/hexacopter.md#rotor-directions) identifies the spin direction at each arm.
 
@@ -35,6 +35,8 @@ The simulator container (`sim`) runs on CUDA and targets the NVIDIA GeForce RTX 
 An optional `designs/parts/<design>.labels.json` file supplies the viewer's callouts as an array of objects with `name`, `detail`, and `anchor` fields. Each `anchor` is an `[x, y, z]` position in the STL's millimetre coordinates. `make design` exports this file as `compiled/model.labels.json` alongside the mesh. Component names and descriptions come from the design metadata, so the viewer can display labels for different designs.
 
 For a design with a `formal/parts/<design>.animation.scad` file, the same command also exports a fixed body, a reusable rotor mesh and a placement manifest. The manifest supplies each rotor’s name, shaft centre in millimetres, starting angle about +Z, spin direction viewed from above and blade mirroring. Designs that supply only the complete STL open in the static viewer.
+
+For a design with a `formal/parts/<design>.mass.scad` file, `make design` also computes component centroids, 3D-printed airframe volume and mass, total weight in newtons, and the assembled centre of gravity into `compiled/model.mass.json`. Both the viewer (**Weight** overlay) and the `sim` container load this file when present.
 
 ## Containers
 
