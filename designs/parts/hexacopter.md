@@ -36,3 +36,24 @@ On a fixed-pitch hexacopter, the controller combines a total thrust request with
 **Battery.** The inventory records a retaining strap, power leads and an XT-family connector. The pack itself is unidentified. Use a 62 × 26 × 20 mm illustrative pack lying across the nose tray at Y = −46 mm. Rounded wrap, folded ends, a wide strap with a folded tab and a short pair of leads make it recognisable in the single-colour viewer. The pack envelope and plug shape are provisional. Its cell count, capacity and connector variant are unknown.
 
 The airframe, propellers, component positions and supports are choices for this display model. The two CUAV identifications still need confirmation from the physical labels.
+
+## Mass and centre of gravity
+
+The centre of gravity is a fixed property of the assembled aircraft (independent of propeller rotation), computed at export time from the modelled component centroids and the CAD volume of the 3D-printed airframe. Weight is evaluated in standard downward gravity (`g = 9.81 m/s²`, along `−Z`).
+
+### 3D-printed airframe material
+
+Use **carbon-fibre reinforced PETG (PETG-CF)** for the printed airframe (body, six arms, four landing feet, nose battery tray, flight-controller pads, and tail mast). Neat PETG-CF filament has a density of **1.29 g/cm³**. Because the CAD body is currently modelled as a solid envelope rather than a hollow shell, assume an effective print fill of **50%** (perimeters plus structural infill), giving an effective bulk density of **0.645 g/cm³** across the ~128.6 cm³ printed volume (~83 g).
+
+### Component masses
+
+| Component | Qty | Unit mass (g) | Total mass (g) | Basis |
+| --- | ---: | ---: | ---: | --- |
+| 3D-printed airframe | 1 | ~83.0 | ~83.0 | Computed from CAD volume at 0.645 g/cm³ (PETG-CF, 1.29 g/cm³ × 50% fill) |
+| Motors (EMAX RS1606-3300KV) | 6 | 15.8 | 94.8 | EMAX specification, excluding wires ([motor inventory](../../docs/hardware/motors.md)) |
+| Propellers (90 mm 2-blade) | 6 | 1.5 | 9.0 | Estimated for 3.5-inch polycarbonate propellers with M5 nut |
+| Flight controller (CUAV V5 Nano) | 1 | 50.0 | 50.0 | [CUAV V5 Nano specification](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html) |
+| Navigation puck (CUAV NEO V2) | 1 | 33.0 | 33.0 | [CUAV NEO V2 specification](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html) |
+| Battery pack (illustrative 62 × 26 × 20 mm) | 1 | 94.0 | 94.0 | Measured battery pack mass (pack dimensions remain illustrative) |
+
+ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~364 g, ~3.57 N). Because the 94 g nose battery outweighs the 33 g tail navigation puck, the centre of gravity sits noticeably forward of the origin along `−Y`.

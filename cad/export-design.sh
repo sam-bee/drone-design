@@ -4,6 +4,7 @@ set -eu
 design=$1
 labels="designs/parts/$design.labels.json"
 animation="formal/parts/$design.animation.scad"
+mass="formal/parts/$design.mass.scad"
 stage=$(mktemp -d compiled/.export-XXXXXX)
 trap 'rm -rf "$stage"' EXIT
 
@@ -24,6 +25,16 @@ if [ -f "$animation" ]; then
         printf '}\n'
     } > "$stage/model.rotors.json"
 fi
+if [ -f "$mass" ]; then
+    openscad --hardwarnings -D 'export_part="metadata"' -o "$stage/mass.echo" "$mass"
+    sed 's/^ECHO: "//; s/"$//' "$stage/mass.echo" > "$stage/mass.tsv"
+    cp "$stage/mass.tsv" "$stage/mass-all.tsv"
+    awk -F '\t' '$1 == "airframe" || $1 == "part" { print $2 }' "$stage/mass.tsv" | while IFS= read -r part; do
+        openscad --hardwarnings --export-format asciistl -D "export_part=\"$part\"" -o "$stage/mass-$part.stl" "$mass"
+        awk -v part="$part" -f cad/mesh-moments.awk "$stage/mass-$part.stl" >> "$stage/mass-all.tsv"
+    done
+    awk -f cad/assemble-mass.awk "$stage/mass-all.tsv" > "$stage/model.mass.json"
+fi
 
 # Serialize publishers. Expose the animation manifest once both referenced meshes are in place.
 exec 9<compiled
@@ -40,6 +51,11 @@ if [ -f "$stage/model.rotors.json" ]; then
     mv "$stage/model.rotors.json" compiled/
 else
     rm -f compiled/model.rotors.json
+fi
+if [ -f "$stage/model.mass.json" ]; then
+    mv "$stage/model.mass.json" compiled/
+else
+    rm -f compiled/model.mass.json
 fi
 
 # Preserve unrelated STLs while pruning old content-addressed animation meshes.

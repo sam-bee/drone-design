@@ -149,9 +149,13 @@ module propeller() {
             blade();
 }
 
-module equipment() {
+battery_pos = [0, -46, 24.8];
+fc_pos = [0, 0, 38];
+puck_pos = [0, 46, 56];
+
+module equipment_supports() {
     // Low nose tray joined to the body by two rails.
-    pack_y = -46;
+    pack_y = battery_pos[1];
     for (x = [-15, 15])
         hull() {
             translate([x, -19, 19]) cylinder(h = 4, d = 6);
@@ -160,15 +164,13 @@ module equipment() {
     hull()
         for (x = [-24, 24], y = [-10, 10])
             translate([x, pack_y + y, 22]) cylinder(h = 3, d = 5);
-    translate([0, pack_y, 24.8]) battery_pack();
 
     // Four pads lift the controller clear of the raised plate.
     for (x = [-13, 13], y = [-16, 16])
         translate([x, y, 33]) cylinder(h = 5.2, d = 7);
-    translate([0, 0, 38]) flight_controller();
 
     // Low tail bracket and short mast keep the puck above the controller.
-    puck_y = 46;
+    puck_y = puck_pos[1];
     hull() {
         for (x = [-9, 9])
             translate([x, 20, 21]) cylinder(h = 4, d = 6);
@@ -177,7 +179,23 @@ module equipment() {
     translate([0, puck_y, 26]) cylinder(h = 4, d1 = 11, d2 = 6);
     translate([0, puck_y, 29.5]) cylinder(h = 24, d = 5);
     translate([0, puck_y, 53]) cylinder(h = 3.2, d1 = 6, d2 = 16);
-    translate([0, puck_y, 56]) navigation_puck();
+}
+
+module printed_airframe() {
+    body();
+    equipment_supports();
+    for (x = [-1, 1], y = [-1, 1])
+        scale([x, y, 1]) landing_foot();
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count])
+            arm();
+}
+
+module equipment() {
+    equipment_supports();
+    translate(battery_pos) battery_pack();
+    translate(fc_pos) flight_controller();
+    translate(puck_pos) navigation_puck();
 }
 
 // The moving mesh is authored around its shaft pivot at the propeller blade plane.
@@ -187,16 +205,14 @@ module rotor() {
 }
 
 module fixed_assembly() {
-    body();
-    equipment();
-    for (x = [-1, 1], y = [-1, 1])
-        scale([x, y, 1]) landing_foot();
+    printed_airframe();
+    translate(battery_pos) battery_pack();
+    translate(fc_pos) flight_controller();
+    translate(puck_pos) navigation_puck();
 
     for (i = [0 : arm_count - 1])
-        rotate([0, 0, i * 360 / arm_count]) {
-            arm();
+        rotate([0, 0, i * 360 / arm_count])
             translate([motor_radius, 0, motor_base_z]) motor_stator();
-        }
 }
 
 module rotors() {

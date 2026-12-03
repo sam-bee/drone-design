@@ -1,0 +1,44 @@
+// Export individual component groups and mass metadata using the assembly's own dimensions.
+include <hexacopter.scad>
+
+animation_export = true;
+export_part = "metadata";
+
+gravity_mps2 = 9.81;
+airframe_material = "PETG-CF";
+airframe_material_density_g_cm3 = 1.29;
+airframe_fill_fraction = 0.5;
+
+if (export_part == "metadata") {
+    echo(str("gravity\t", gravity_mps2));
+    echo(str("airframe\tairframe\t3D-printed airframe\t", airframe_material, "\t",
+             airframe_material_density_g_cm3, "\t", airframe_fill_fraction));
+    echo(str("part\tmotors\tMotors (EMAX RS1606-3300KV)\t", arm_count, "\t15.8\tEMAX specification (excluding wires)"));
+    echo(str("part\tpropellers\tPropellers (90 mm 2-blade)\t", arm_count, "\t1.5\tEstimated for 3.5-inch polycarbonate propellers with M5 nut"));
+    echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
+    echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
+    echo("part\tbattery\tBattery pack (illustrative)\t1\t94.0\tMeasured battery pack mass (illustrative envelope)");
+} else if (export_part == "airframe") {
+    printed_airframe();
+} else if (export_part == "motors") {
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count])
+            translate([motor_radius, 0, motor_base_z]) {
+                motor_stator();
+                motor_rotor();
+            }
+} else if (export_part == "propellers") {
+    for (i = [0 : arm_count - 1])
+        rotate([0, 0, i * 360 / arm_count])
+            translate([motor_radius, 0, propeller_base_z])
+                if (i % 2 == 1)
+                    mirror([0, 1, 0]) propeller();
+                else
+                    propeller();
+} else if (export_part == "fc") {
+    translate(fc_pos) flight_controller();
+} else if (export_part == "puck") {
+    translate(puck_pos) navigation_puck();
+} else if (export_part == "battery") {
+    translate(battery_pos) battery_pack();
+}
