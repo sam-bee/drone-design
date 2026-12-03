@@ -24,6 +24,18 @@ if (export_part == "metadata") {
     echo("part\tvtx\tDigital VTX & antenna (Walksnail Ascent Lite)\t1\t7.0\tCaddx VTX board (6.0 g) plus estimated 5.8 GHz IPEX-1 antenna (~1.0 g)");
     echo("part\tcamera\tFPV camera (Walksnail Ascent Lite)\t1\t2.5\tEstimated share of ~9.5 g Walksnail Ascent Lite Kit (14x12x15 mm micro camera)");
     echo("part\tsbc\tCompanion computer (Radxa ROCK 5C)\t1\t48.0\tProvisional bare-board estimate for 85x56 mm RK3588S2 SBC (excluding heatsink)");
+    // Contact points (mm) derived from the airframe's own geometry: six landing-foot pads
+    // on Z = 0, four underslung battery bottom corners, six flat motor pod undersides,
+    // six motor shaft tips, and the top of the navigation puck crown.
+    for (i = [0 : arm_count - 1]) {
+        angle = i * 360 / arm_count;
+        echo(str("contact\t", foot_radius * cos(angle), "\t", foot_radius * sin(angle), "\t0"));
+        echo(str("contact\t", motor_radius * cos(angle), "\t", motor_radius * sin(angle), "\t", belly_z));
+        echo(str("contact\t", motor_radius * cos(angle), "\t", motor_radius * sin(angle), "\t", motor_base_z + motor_height));
+    }
+    for (x = [-18, 18], y = [-53, 53])
+        echo(str("contact\t", battery_pos[0] + x, "\t", battery_pos[1] + y, "\t", battery_pos[2]));
+    echo(str("contact\t", puck_pos[0], "\t", puck_pos[1], "\t", puck_pos[2] + puck_height));
 } else if (export_part == "airframe") {
     printed_airframe();
 } else if (export_part == "motors") {
