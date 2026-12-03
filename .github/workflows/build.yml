@@ -10,8 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build and run project tests
-        run: make test
+      - name: Build images including CUDA simulator
+        run: make build
+      - name: Export design and start non-GPU services
+        run: |
+          make export-design
+          docker compose up -d --pull never --remove-orphans cad web dev-tools
+      - name: Run CAD geometry and rotor export checks
+        run: |
+          docker compose exec -T cad awk -f cad/test-hexacopter.awk compiled/model.stl
+          docker compose exec -T dev-tools node cad/test-rotor-exports.js
       - name: Check viewer controls and rotor animation
         run: |
           docker compose exec -T --user "$(id -u):$(id -g)" dev-tools sh -ec '
