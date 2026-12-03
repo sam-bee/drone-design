@@ -51,6 +51,7 @@ footer span:last-child { font-family: var(--mono); }
 .rotor-animation-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .rotor-animation h2 { margin: 0; font-size: 21px; font-weight: 600; }
 .rotor-animation p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+#sim-status { font-family: var(--mono); font-size: 12px; }
 #rotor-play { background: light-dark(#304f3e, #bfd59f); color: light-dark(#fff, #17271b); border: 0; border-radius: 5px; padding: 9px 14px; font-weight: 600; white-space: nowrap; }
 #rotor-play:hover { background: light-dark(#42634f, #d4e6b8); }
 .rotor-speeds { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }

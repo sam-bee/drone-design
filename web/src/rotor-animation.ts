@@ -11,6 +11,15 @@ type RotorDefinition = {
 
 type RotorManifest = { body: string; rotor: string; rotors: RotorDefinition[] }
 
+type SimStateMessage = {
+  type: 'state'
+  playing: boolean
+  timeSec: number
+  gpu: string
+  rpms: number[]
+  anglesRad: number[]
+}
+
 function isManifest(value: unknown): value is RotorManifest {
   if (typeof value !== 'object' || value === null ||
       !('body' in value) || typeof value.body !== 'string' || !/^[\w.-]+\.stl$/.test(value.body) ||
@@ -23,6 +32,16 @@ function isManifest(value: unknown): value is RotorManifest {
     Array.isArray(rotor.pivot) && rotor.pivot.length === 3 && rotor.pivot.every(Number.isFinite) &&
     Number.isFinite(rotor.angleDeg) && (rotor.direction === 'CW' || rotor.direction === 'CCW') &&
     (rotor.mirrorY === undefined || typeof rotor.mirrorY === 'boolean'))
+}
+
+function isSimState(value: unknown): value is SimStateMessage {
+  return typeof value === 'object' && value !== null &&
+    'type' in value && value.type === 'state' &&
+    'playing' in value && typeof value.playing === 'boolean' &&
+    'timeSec' in value && typeof value.timeSec === 'number' &&
+    'gpu' in value && typeof value.gpu === 'string' &&
+    'rpms' in value && Array.isArray(value.rpms) && value.rpms.every(Number.isFinite) &&
+    'anglesRad' in value && Array.isArray(value.anglesRad) && value.anglesRad.every(Number.isFinite)
 }
 
 export async function loadRotorAnimation(material: THREE.Material) {
@@ -63,35 +82,66 @@ export function setupRotorAnimation(
   const panel = document.getElementById('rotor-animation')!
   const list = document.getElementById('rotor-speeds')!
   const button = document.getElementById('rotor-play') as HTMLButtonElement
+  const status = document.getElementById('sim-status')!
+
   let playing = false
-  let frame: number | undefined
-  let previousTime: number | undefined
+  let socket: WebSocket | undefined
+  let reconnectTimer: number | undefined
+  const inputs: HTMLInputElement[] = []
 
-  function schedule() {
-    if (playing && !document.hidden && animation.rotors.some(rotor => rotor.rpm > 0) && frame === undefined) {
-      frame = requestAnimationFrame(advance)
+  function send(payload: object) {
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(payload))
     }
   }
 
-  function advance(time: number) {
-    frame = undefined
-    if (previousTime !== undefined) {
-      const minutes = (time - previousTime) / 60_000
-      for (const rotor of animation.rotors) {
-        const direction = rotor.definition.direction === 'CCW' ? 1 : -1
-        const turns = (rotor.rpm * minutes) % 1
-        rotor.pivot.rotation.z = (rotor.pivot.rotation.z + direction * turns * 2 * Math.PI) % (2 * Math.PI)
+  function applyState(state: SimStateMessage) {
+    playing = state.playing
+    button.textContent = playing ? 'Pause rotors' : 'Play rotors'
+    status.textContent = state.gpu ? `Connected · ${state.gpu}` : 'Connected'
+
+    for (let i = 0; i < animation.rotors.length; i++) {
+      if (i < state.anglesRad.length) {
+        animation.rotors[i].pivot.rotation.z = state.anglesRad[i]
       }
-      render()
+      if (i < state.rpms.length) {
+        animation.rotors[i].rpm = state.rpms[i]
+        if (document.activeElement !== inputs[i]) {
+          inputs[i].value = String(state.rpms[i])
+        }
+      }
     }
-    previousTime = time
-    schedule()
+    render()
   }
 
-  function stopFrames() {
-    if (frame !== undefined) cancelAnimationFrame(frame)
-    frame = undefined
-    previousTime = undefined
+  function connect() {
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const ws = new WebSocket(`${protocol}//${location.host}/ws`)
+    socket = ws
+    status.textContent = 'Connecting to simulator…'
+
+    ws.addEventListener('open', () => {
+      button.disabled = false
+      status.textContent = 'Connected'
+    })
+
+    ws.addEventListener('message', event => {
+      if (typeof event.data !== 'string') return
+      try {
+        const parsed: unknown = JSON.parse(event.data)
+        if (isSimState(parsed)) applyState(parsed)
+      } catch {
+        // Ignore malformed messages.
+      }
+    })
+
+    ws.addEventListener('close', () => {
+      if (socket !== ws) return
+      socket = undefined
+      button.disabled = true
+      status.textContent = 'Simulator offline'
+      reconnectTimer = window.setTimeout(connect, 1000)
+    })
   }
 
   for (const [index, rotor] of animation.rotors.entries()) {
@@ -117,12 +167,12 @@ export function setupRotorAnimation(
     inputWrapper.append(input, unit)
     card.append(label, direction, inputWrapper)
     list.append(card)
+    inputs.push(input)
 
     input.addEventListener('input', () => {
       if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) return
       rotor.rpm = input.valueAsNumber
-      if (animation.rotors.every(item => item.rpm === 0)) stopFrames()
-      else schedule()
+      send({ type: 'set_rpm', index, rpm: rotor.rpm })
     })
     input.addEventListener('blur', () => {
       if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) input.value = String(rotor.rpm)
@@ -130,14 +180,14 @@ export function setupRotorAnimation(
   }
 
   button.onclick = () => {
-    playing = !playing
-    button.textContent = playing ? 'Pause rotors' : 'Play rotors'
-    if (playing) schedule()
-    else stopFrames()
+    send({ type: playing ? 'pause' : 'play' })
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopFrames()
-    else schedule()
+
+  window.addEventListener('beforeunload', () => {
+    if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
+    socket?.close()
   })
+
   panel.hidden = false
+  connect()
 }

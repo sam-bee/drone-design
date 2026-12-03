@@ -7,56 +7,107 @@ async page => {
   check(manifest.rotors.map(rotor => rotor.direction).join(',') === 'CCW,CW,CCW,CW,CCW,CW',
     'The hexacopter rotor directions do not match the chosen layout');
 
-  // Advance animation frames explicitly so that the expected angle is independent of CI speed.
-  await page.addInitScript(() => {
-    let nextId = 1;
-    const callbacks = new Map();
-    window.requestAnimationFrame = callback => {
-      const id = nextId++;
-      callbacks.set(id, callback);
-      return id;
-    };
-    window.cancelAnimationFrame = id => callbacks.delete(id);
-    window.advanceRotorFrames = time => {
-      const pending = [...callbacks.values()];
-      callbacks.clear();
-      pending.forEach(callback => callback(time));
-      return pending.length;
-    };
+  const degToRad = deg => deg * Math.PI / 180;
+  const commands = [];
+  let wsRoute;
+  const waiters = [];
+  const state = {
+    type: 'state',
+    playing: false,
+    timeSec: 0,
+    gpu: 'Test GPU',
+    rpms: manifest.rotors.map(() => 30),
+    anglesRad: manifest.rotors.map(rotor => degToRad(rotor.angleDeg)),
+  };
+
+  const pushState = () => wsRoute.send(JSON.stringify(state));
+  const notifyWaiters = () => {
+    for (let i = waiters.length - 1; i >= 0; i--) {
+      if (waiters[i].predicate()) {
+        waiters[i].resolve();
+        waiters.splice(i, 1);
+      }
+    }
+  };
+  const waitForState = (predicate, message) => {
+    if (predicate()) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(message)), 3000);
+      waiters.push({
+        predicate,
+        resolve: () => {
+          clearTimeout(timer);
+          resolve();
+        },
+      });
+    });
+  };
+
+  await page.routeWebSocket('**/ws', ws => {
+    wsRoute = ws;
+    pushState();
+    ws.onMessage(raw => {
+      const msg = JSON.parse(raw);
+      commands.push(msg);
+      if (msg.type === 'play') {
+        state.playing = true;
+        pushState();
+      } else if (msg.type === 'pause') {
+        state.playing = false;
+        pushState();
+      } else if (msg.type === 'set_rpm') {
+        state.rpms[msg.index] = msg.rpm;
+        pushState();
+      }
+      notifyWaiters();
+    });
   });
+
   await page.reload();
   const panel = page.locator('#rotor-animation');
   await panel.waitFor({ state: 'visible' });
   const canvas = page.locator('#stage canvas');
   const play = page.getByRole('button', { name: 'Play rotors' });
   const pause = page.getByRole('button', { name: 'Pause rotors' });
+  const status = page.locator('#sim-status');
   const image = () => canvas.screenshot();
-  const advance = time => page.evaluate(value => window.advanceRotorFrames(value), time);
+
+  await page.waitForFunction(() => !document.querySelector('#rotor-play').disabled);
+  check((await status.textContent()).includes('Test GPU'), 'Expected simulator GPU status in header');
 
   for (const rotor of manifest.rotors) {
     await page.getByRole('spinbutton', { name: `${rotor.name} speed in RPM`, exact: true }).fill('0');
   }
   await page.getByRole('spinbutton', { name: `${manifest.rotors[1].name} speed in RPM`, exact: true }).fill('7.5');
   await page.getByRole('spinbutton', { name: `${manifest.rotors[4].name} speed in RPM`, exact: true }).fill('20');
+  await waitForState(() => state.rpms[1] === 7.5 && state.rpms[4] === 20, 'RPM edits were not forwarded over WebSocket');
+
   const initial = await image();
   await play.click();
-  check(await advance(0) > 0 && await advance(500) > 0, 'Playing did not schedule animation frames');
-  const animated = await image();
-  check(!initial.equals(animated), 'Independent rotor speeds did not change the viewport');
-  await pause.click();
-  check(await advance(1000) === 0, 'Pausing did not cancel the animation frame');
-  check(animated.equals(await image()), 'The viewport changed while paused');
-  await play.click();
-  check(await advance(2000) > 0 && await advance(2500) > 0, 'Resuming did not schedule animation frames');
-  await pause.click();
-  check(!animated.equals(await image()), 'The rotors did not move after resuming');
+  await pause.waitFor({ state: 'visible' });
+  check(commands.some(cmd => cmd.type === 'play'), 'Clicking Play did not send play command');
 
-  // Reload with the expected positions after the first half-second. Four rotors stay at zero,
-  // one turns 60° CCW and the other turns 22.5° CW. The stationary outer rotors
-  // preserve the scene bounds and therefore the camera framing across reloads.
+  // Deliver a simulator snapshot matching 0.5 s at 7.5 RPM CW (-22.5°) and 20 RPM CCW (+60°).
+  state.timeSec = 0.5;
+  state.anglesRad[1] = degToRad(manifest.rotors[1].angleDeg - 22.5);
+  state.anglesRad[4] = degToRad(manifest.rotors[4].angleDeg + 60);
+  pushState();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const animated = await image();
+  check(!initial.equals(animated), 'WebSocket rotor angles did not change the viewport');
+
+  await pause.click();
+  await play.waitFor({ state: 'visible' });
+  check(commands.some(cmd => cmd.type === 'pause'), 'Clicking Pause did not send pause command');
+  check(animated.equals(await image()), 'The viewport changed while paused');
+
+  // Reload with the expected positions baked into the manifest and verify the rendered pixels match.
+  // Keep /ws silent during this reload so a live simulator cannot overwrite the manifest angles.
   const expected = structuredClone(manifest);
   expected.rotors[1].angleDeg -= 22.5;
   expected.rotors[4].angleDeg += 60;
+  await page.unrouteAll();
+  await page.routeWebSocket('**/ws', () => {});
   await page.route('**/compiled/model.rotors.json', route => route.fulfill({ json: expected }));
   await page.reload();
   await panel.waitFor({ state: 'visible' });
@@ -78,7 +129,7 @@ async page => {
     }
     return count;
   }, [animated.toString('base64'), expectedImage.toString('base64')]);
-  check(differentPixels < 100, `Rotor motion did not match the independent speeds and directions (${differentPixels} pixels differ)`);
+  check(differentPixels < 100, `Rendered rotor positions did not match WebSocket angles (${differentPixels} pixels differ)`);
 
   // A design with only a complete STL remains viewable without animation controls.
   await page.unroute('**/compiled/model.rotors.json');
