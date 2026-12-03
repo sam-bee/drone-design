@@ -32,6 +32,14 @@ std::string serialize_snapshot(const SimSnapshot& snap) {
         {"rpms", snap.rpms},
         {"anglesRad", snap.angles_rad},
     };
+    if (snap.mass.loaded) {
+        msg["mass"] = {
+            {"massKg", snap.mass.mass_kg},
+            {"gravityMps2", snap.mass.gravity_mps2},
+            {"weightN", snap.mass.weight_n},
+            {"centerOfGravityMm", snap.mass.cg_mm},
+        };
+    }
     return msg.dump();
 }
 
