@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { setupComponentLabels } from './component-labels'
 import { loadRotorAnimation, setupRotorAnimation } from './rotor-animation'
+import { setupWeightOverlay } from './weight-overlay'
 import './style.css'
 
 function element<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -57,10 +58,20 @@ async function start() {
   const camera = new THREE.PerspectiveCamera(35, 1, .0001, 100)
   camera.up.set(0, 0, 1)
   const controls = new OrbitControls(camera, renderer.domElement)
-  const updateLabels = setupComponentLabels(camera, element('component-labels'), element<HTMLButtonElement>('labels'))
+  const labelControls = element('label-controls')
+  const showLabelControls = () => { labelControls.hidden = false }
+  const updateComponentLabels = setupComponentLabels(
+    camera,
+    element('component-labels'),
+    element<HTMLInputElement>('label-components'),
+    element('label-components-option'),
+    showLabelControls,
+  )
+  let updateWeightLabel = () => {}
   const render = () => {
     renderer.render(scene, camera)
-    updateLabels()
+    updateComponentLabels()
+    updateWeightLabel()
   }
   scene.add(model)
 
@@ -69,6 +80,19 @@ async function start() {
   const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius
   if (!(radius > 0)) throw new Error('The model has no measurable extent.')
   const floorZ = bounds.min.z - radius * .005
+
+  const weightOverlay = setupWeightOverlay(
+    scene,
+    camera,
+    radius,
+    stage.parentElement!,
+    element('weight-label'),
+    element<HTMLInputElement>('label-weight'),
+    element('label-weight-option'),
+    showLabelControls,
+    render,
+  )
+  updateWeightLabel = weightOverlay.update
 
   scene.add(new THREE.HemisphereLight(0xfff5e7, 0xadbfbd, 2))
   const key = new THREE.DirectionalLight(0xfff7e9, 2.4)
@@ -98,6 +122,7 @@ async function start() {
     ink.fillRect(0, 0, 2, 64)
     ink.fillRect(0, 0, 64, 2)
     texture.needsUpdate = true
+    weightOverlay.setDarkTheme(dark)
   }
   applyViewportTheme(isDarkTheme())
   updateViewportTheme = dark => {

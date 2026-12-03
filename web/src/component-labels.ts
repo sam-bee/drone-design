@@ -41,7 +41,13 @@ function createCallout(label: ComponentLabel, layer: HTMLElement, lines: SVGSVGE
   return { anchor: new Vector3(...label.anchor), point: new Vector3(), card, leader, line, dot }
 }
 
-export function setupComponentLabels(camera: PerspectiveCamera, layer: HTMLElement, button: HTMLButtonElement) {
+export function setupComponentLabels(
+  camera: PerspectiveCamera,
+  layer: HTMLElement,
+  checkbox: HTMLInputElement,
+  option: HTMLElement,
+  onAvailable: () => void,
+) {
   const lines = document.createElementNS(svgNamespace, 'svg')
   lines.setAttribute('aria-hidden', 'true')
   layer.append(lines)
@@ -104,12 +110,14 @@ export function setupComponentLabels(camera: PerspectiveCamera, layer: HTMLEleme
 
   void loadLabels().then(labels => {
     callouts = labels.map(label => createCallout(label, layer, lines))
-    button.hidden = callouts.length === 0
+    if (callouts.length > 0) {
+      option.hidden = false
+      onAvailable()
+    }
   })
-  button.onclick = () => {
-    layer.hidden = !layer.hidden
-    button.setAttribute('aria-pressed', String(!layer.hidden))
+  checkbox.addEventListener('change', () => {
+    layer.hidden = !checkbox.checked
     update()
-  }
+  })
   return update
 }
