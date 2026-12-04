@@ -3,6 +3,7 @@ use <cuav.scad>
 use <mtf01p.scad>
 use <rock5c.scad>
 use <rxsr.scad>
+use <ups.scad>
 use <walksnail_ascent.scad>
 
 $fn = 36;
@@ -21,10 +22,10 @@ bell_height = 17;
 // Structural details, shell thickness, and exact layout will be refined as James's design matures.
 hex_radius = 66;                                    // Regular-hexagon central hub circumradius (~114 mm across flats)
 belly_z = 32;                                       // Continuous flat undercarriage plane (hexagon hub + arm undersides)
-lower_deck_z = 35;                                  // Level 1: Walksnail VTX, rear R-XSR & flush -X MTF-01P bay
-sbc_deck_z = 52;                                    // Level 2: Radxa ROCK 5C companion computer deck top
-fc_deck_z = 74.5;                                   // Level 3: flight controller deck top
-upper_deck_z = 96;                                  // Level 4: navigation puck crown top
+lower_deck_z = 35;                                  // Level 1: 5 V UPS, Walksnail VTX, rear R-XSR & flush -X MTF-01P bay
+sbc_deck_z = 64;                                    // Level 2: Radxa ROCK 5C companion computer deck top
+fc_deck_z = 86.5;                                   // Level 3: flight controller deck top
+upper_deck_z = 108;                                 // Level 4: navigation puck crown top
 arm_pod_diameter = 22;                              // Clears 12x12 mm M2 bolt pattern and 20.8 mm bell
 arm_pod_thickness = 6;
 motor_base_z = belly_z + arm_pod_thickness;         // 38 mm (directly atop the flat Z = 32 mm undercarriage)
@@ -34,8 +35,9 @@ foot_radius = 78;                                   // Integrated monocoque land
 
 battery_pos = [0, 0, 6];                            // Underslung Tattu 4S 1800 mAh 75C (106x36x25 mm, 6 mm ground clearance)
 sensor_pos = [-38.5, 0, belly_z];                   // Flush with flat Z = 32 mm hex underside, rotated 90 deg clear of battery FOV
-rx_pos = [0, 35, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
-vtx_pos = [0, 0, lower_deck_z];                     // Level 1 centre: Walksnail Ascent Lite VTX + rear 5.8 GHz antenna
+ups_pos = [0, -15, 38.5];                           // Level 1 forward-centre: taped 5 V UPS on 3.5 mm rails over front belly strap
+vtx_pos = [0, 20, 38.5];                            // Level 1 rear-centre: Walksnail Ascent Lite VTX on 3.5 mm M2 standoffs over rear strap
+rx_pos = [0, 45, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
 camera_pos = [0, -57, 41];                          // Front flat hex face (-Y): Walksnail Ascent Lite 14x12x15 mm camera
 sbc_pos = [0, 0, sbc_deck_z];                       // Level 2 centre: Radxa ROCK 5C (85x56 mm, RJ45/USB-A facing +Y)
 fc_pos = [0, 0, fc_deck_z];
@@ -85,16 +87,16 @@ module monocoque_core() {
 
             // Lofted hexagonal-base monocoque dome tapering smoothly into the circular GNSS crown.
             hull() { loft_slice(hex_radius, belly_z, 0, 6); loft_slice(hex_radius + 1, 42, 2, 6); }
-            hull() { loft_slice(hex_radius + 1, 42, 2, 6); loft_slice(hex_radius + 1, 68, 3, 6); }
-            hull() { loft_slice(hex_radius + 1, 68, 3, 6); loft_slice(58, 80, 8, 6); }
-            hull() { loft_slice(58, 80, 8, 6); loft_slice(46, 90, 14, 6); }
-            hull() { loft_slice(46, 90, 14, 6); loft_slice(32, upper_deck_z - 0.2, 0, 48); }
+            hull() { loft_slice(hex_radius + 1, 42, 2, 6); loft_slice(hex_radius + 1, 80, 3, 6); }
+            hull() { loft_slice(hex_radius + 1, 80, 3, 6); loft_slice(58, 92, 8, 6); }
+            hull() { loft_slice(58, 92, 8, 6); loft_slice(46, 102, 14, 6); }
+            hull() { loft_slice(46, 102, 14, 6); loft_slice(32, upper_deck_z - 0.2, 0, 48); }
         }
 
-        // Hollow internal electronics bay spanning Levels 1-3 (clears VTX, R-XSR, MTF-01P, ROCK 5C & FC).
-        hull() { loft_slice(59.5, lower_deck_z, 2, 6); loft_slice(60.0, 69, 3, 6); }
-        hull() { loft_slice(60.0, 69, 3, 6); loft_slice(51.5, 80, 7, 6); }
-        hull() { loft_slice(51.5, 80, 7, 6); loft_slice(33.0, upper_deck_z - 3.7, 0, 48); }
+        // Hollow internal electronics bay spanning Levels 1-3 (clears UPS, VTX, R-XSR, MTF-01P, ROCK 5C & FC).
+        hull() { loft_slice(59.5, lower_deck_z, 2, 6); loft_slice(60.0, 81, 3, 6); }
+        hull() { loft_slice(60.0, 81, 3, 6); loft_slice(51.5, 92, 7, 6); }
+        hull() { loft_slice(51.5, 92, 7, 6); loft_slice(33.0, upper_deck_z - 3.7, 0, 48); }
 
         // Six wide arched openings centred on the six flat hexagonal faces.
         for (i = [0 : arm_count - 1])
@@ -103,10 +105,10 @@ module monocoque_core() {
                     hull() {
                         translate([0, -16, 41]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
                         translate([0,  16, 41]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0, -17, 60]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0,  17, 60]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0, -11, 81]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0,  11, 81]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0, -17, 72]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0,  17, 72]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0, -11, 93]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0,  11, 93]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
                     }
 
         // Twin belly strap pass-through slots at Y = +/-22 mm for the underslung 4S battery straps.
@@ -118,6 +120,17 @@ module monocoque_core() {
         translate([sensor_pos[0], sensor_pos[1], belly_z + 1.5])
             cube([21.6, 34.0, 5.0], center = true);
     }
+
+    // Twin Level 1 support rails (Z = 35..39.0 mm) outside the front battery strap slots
+    // seating the 45 mm UPS LiPo underside cleanly while leaving the strap tunnel and tape bands clear.
+    for (side = [-1, 1])
+        translate([side * 22.4, ups_pos[1], lower_deck_z + 1.75])
+            cube([2.4, 33.0, 4.5], center = true);
+
+    // Four 3.5 mm M2 standoffs (25 x 25 mm spacing) seating the Walksnail VTX above the rear battery strap.
+    for (x = [-12.5, 12.5], y = [-12.5, 12.5])
+        translate([vtx_pos[0] + x, vtx_pos[1] + y, lower_deck_z - 0.5])
+            cylinder(h = vtx_pos[2] - lower_deck_z + 0.5, d = 4.2, $fn = 16);
 
     // Level 2 companion-computer deck (85 x 56 mm Radxa ROCK 5C) tied into all six hex corner ribs,
     // with a -X side shelf suspending the four MTF-01P ventral mounting bosses.
@@ -323,6 +336,7 @@ module rotor() {
 module fixed_components() {
     translate(battery_pos) battery_pack();
     translate(sensor_pos) rotate([0, 0, 90]) optical_flow_lidar();
+    translate(ups_pos) ups_module();
     translate(rx_pos) rc_receiver();
     translate(vtx_pos) walksnail_vtx();
     translate(camera_pos) walksnail_camera();

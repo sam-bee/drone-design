@@ -74,11 +74,11 @@ module walksnail_vtx() {
     // 5.8 GHz IPEX-1 linear dipole antenna routed past the rear R-XSR, under Level 2, and out the +Y window.
     ant_path = [
         [0, board / 2 - 2.2, 2.8],
-        [12.0, 24.0, 3.0],
-        [12.0, 44.0, 3.5],
-        [6.0, 62.0, 8.5],
-        [0, 71.0, 20.0],
-        [0, 75.0, 34.5],
+        [11.0, 20.0, 4.0],
+        [11.0, 34.0, 5.5],
+        [6.0, 44.0, 8.5],
+        [0, 51.0, 18.5],
+        [0, 55.0, 31.0],
     ];
     for (i = [0 : len(ant_path) - 2])
         hull()

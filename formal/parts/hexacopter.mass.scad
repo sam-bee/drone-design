@@ -18,6 +18,7 @@ if (export_part == "metadata") {
     echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
     echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
     echo("part\tbattery\tBattery pack (Tattu 4S 1800 mAh 75C)\t1\t202.0\tTattu 4S 1800 mAh 75C specification (106x36x25 mm)");
+    echo("part\tups\t5 V UPS (Tattu 3S 450 mAh + Pololu 5398 + D24V90F5)\t1\t50.2\tTattu 3S 450 mAh 75C (42.0 g) + Pololu D24V90F5 (4.8 g) + Pololu 5398 (1.4 g) + ~2.0 g tape/leads");
     echo("part\tsensor\tOptical flow & LiDAR (MicoAir MTF-01P)\t1\t8.0\tMicoAir specification");
     echo("part\trx\tRC receiver (FrSky R-XSR)\t1\t1.5\tFrSky specification");
     echo("part\tvtx\tDigital VTX & antenna (Walksnail Ascent Lite)\t1\t7.0\tCaddx VTX board (6.0 g) plus estimated 5.8 GHz IPEX-1 antenna (~1.0 g)");
@@ -46,6 +47,8 @@ if (export_part == "metadata") {
     translate(puck_pos) navigation_puck();
 } else if (export_part == "battery") {
     translate(battery_pos) battery_pack();
+} else if (export_part == "ups") {
+    translate(ups_pos) ups_module();
 } else if (export_part == "sensor") {
     translate(sensor_pos) rotate([0, 0, 90]) optical_flow_lidar();
 } else if (export_part == "rx") {

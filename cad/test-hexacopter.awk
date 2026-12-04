@@ -24,8 +24,8 @@ $1 == "vertex" {
     if (vertices == 0 || z < min_z) min_z = z
     vertices++
 
-    # Look for the four exterior edges of the flight controller on Level 3 (Z = 74.5..88.5 mm).
-    if (z >= 84.5 && z <= 88.7) {
+    # Look for the four exterior edges of the flight controller on Level 3 (Z = 86.5..100.5 mm).
+    if (z >= 96.5 && z <= 100.7) {
         if (near(x, -20, 0.5) && near(y, 0, 29)) controller_left = 1
         if (near(x, 20, 0.5) && near(y, 0, 29)) controller_right = 1
         if (near(y, -30, 0.5) && near(x, 0, 19)) controller_front = 1
@@ -51,20 +51,28 @@ $1 == "vertex" {
         if (near(y, 16.6, 0.3)) sensor_rear = 1
     }
 
-    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 35, 35]) and V-antenna tips.
-    if (near(y, 35, 5.7) && z >= 35 && z <= 40.6) {
+    # Level 1 taped-together 5 V UPS (Tattu 3S 450 mAh + Pololu D24V90F5 + Pololu 5398 at [0, -15, 38.5]).
+    if (z >= 40 && z <= 59) {
+        if (near(x, -22.5, 0.3) && near(y, -12.6, 12.2)) ups_left = 1
+        if (near(x,  22.5, 0.3) && near(y, -12.6, 12.2)) ups_right = 1
+        if (near(y, -32.6, 0.5) && near(x, 0, 16)) ups_front = 1
+        if (near(y,   2.6, 0.5) && near(x, 0, 16)) ups_rear = 1
+    }
+
+    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 45, 35]) and V-antenna tips.
+    if (near(y, 45, 5.7) && z >= 35 && z <= 40.6) {
         if (near(x, -8, 0.3)) rx_left = 1
         if (near(x, 8, 0.3)) rx_right = 1
     }
-    if (near(y, 71.5, 1.5) && near(z, 44, 1.5)) {
+    if (near(y, 81.5, 1.5) && near(z, 44, 1.5)) {
         if (near(x, -28, 1.5)) rx_ant_right = 1
         if (near(x, 28, 1.5)) rx_ant_left = 1
     }
 
-    # Level 1 Walksnail Ascent Lite VTX board (30.5 x 30.5 x 3.5 mm at [0, 0, 35]) and rear 5.8 GHz antenna.
-    if (z >= 35 && z <= 36.8) {
-        if (near(x, -15.25, 0.3) && near(y, 0, 14)) vtx_left = 1
-        if (near(x, 15.25, 0.3) && near(y, 0, 14)) vtx_right = 1
+    # Level 1 Walksnail Ascent Lite VTX board (30.5 x 30.5 x 3.5 mm at [0, 20, 38.5]) and rear 5.8 GHz antenna.
+    if (z >= 38.5 && z <= 40.3) {
+        if (near(x, -15.25, 0.3) && near(y, 20, 14)) vtx_left = 1
+        if (near(x, 15.25, 0.3) && near(y, 20, 14)) vtx_right = 1
     }
     if (near(x, 0, 2.5) && near(y, 75, 2.5) && near(z, 69.5, 2.5)) {
         vtx_ant_tip = 1
@@ -79,19 +87,19 @@ $1 == "vertex" {
         camera_lens = 1
     }
 
-    # Level 2 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 52], rear I/O at Y = +44.5 mm).
-    if (z >= 52 && z <= 53.8) {
+    # Level 2 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 64], rear I/O at Y = +44.5 mm).
+    if (z >= 64 && z <= 65.8) {
         if (near(x, -28, 0.3) && near(y, 0, 40)) sbc_left = 1
         if (near(x, 28, 0.3) && near(y, 0, 40)) sbc_right = 1
         if (near(y, -42.5, 0.3) && near(x, 0, 26)) sbc_front = 1
     }
-    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 64 && z <= 69.5) {
+    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 76 && z <= 81.5) {
         sbc_rear_io = 1
     }
 
-    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 96..112 mm).
+    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 108..124 mm).
     puck_radius = sqrt(x * x + y * y)
-    if (z >= 108.5 && z <= 112.2 && puck_radius >= 27 && puck_radius <= 30.5) {
+    if (z >= 120.5 && z <= 124.2 && puck_radius >= 27 && puck_radius <= 30.5) {
         if (x < -10) puck_left = 1
         if (x > 10) puck_right = 1
         if (y < -10) puck_front = 1
@@ -154,6 +162,10 @@ END {
     }
     if (!sensor_front || !sensor_rear) {
         print "Expected the MTF-01P optical flow & LiDAR sensor in the -X ventral pocket"
+        failed = 1
+    }
+    if (!ups_left || !ups_right || !ups_front || !ups_rear) {
+        print "Expected the taped-together 5 V UPS on Level 1"
         failed = 1
     }
     if (!rx_left || !rx_right || !rx_ant_left || !rx_ant_right) {

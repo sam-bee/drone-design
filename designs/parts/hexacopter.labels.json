@@ -9,19 +9,25 @@
     "name": "Flight controller",
     "detail": "Likely CUAV V5 Nano · 50 g",
     "massG": 50,
-    "anchor": [20, -10, 81.5]
+    "anchor": [20, -10, 93.5]
   },
   {
     "name": "Navigation puck",
     "detail": "Likely CUAV NEO V2 · 33 g",
     "massG": 33,
-    "anchor": [0, 0, 112]
+    "anchor": [0, 0, 124]
   },
   {
     "name": "Companion computer",
     "detail": "Radxa ROCK 5C · 48 g",
     "massG": 48,
-    "anchor": [29.5, -14, 58]
+    "anchor": [29.5, -14, 70]
+  },
+  {
+    "name": "5 V UPS",
+    "detail": "Tattu 3S 450 mAh + Pololu 5398/D24V90F5 · 50.2 g",
+    "massG": 50.2,
+    "anchor": [14, -32, 56]
   },
   {
     "name": "Battery pack",
@@ -39,7 +45,7 @@
     "name": "RC receiver",
     "detail": "FrSky R-XSR · 1.5 g",
     "massG": 1.5,
-    "anchor": [-28, 71.5, 44]
+    "anchor": [-28, 81.5, 44]
   },
   {
     "name": "FPV camera",
