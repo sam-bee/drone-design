@@ -17,7 +17,7 @@ This CAD model is a simplified digital representation of the physical aircraft J
 - Model the chassis as a lightweight, single-piece, 3D-printed **monocoque** integrating the central fuselage and six streamlined arms with smooth transitions between the central waist and each arm boom.
 - Give the central body a sculpted continuous shell (~104 mm outer waist diameter, provisional) with six arched side openings so the internal multi-floor electronics stack remains visible in the single-colour viewer.
 - Provide three vertical levels centred on the XY origin to keep the centre of gravity balanced:
-  - **Level 1 (Z = 8 mm deck top):** lower battery bay integrated with the monocoque belly (with a shallow underside recess clearing the retaining strap above Z = 0), plus a forward ventral sensor bay (`[0, −26, 5] mm`, provisional) with a belly cutout so the downward-facing optical flow & LiDAR module sits flush at `Z = 5 mm` above the ground with an unobstructed 42° downward field of view.
+  - **Level 1 (Z = 8 mm deck top):** lower battery bay integrated with the monocoque belly (with a shallow underside recess clearing the retaining strap above Z = 0), a forward ventral sensor bay (`[0, −26, 5] mm`, provisional) with a belly cutout for the downward-facing optical flow & LiDAR module, and a rear Level 1 bay (`[0, +26, 8] mm`, provisional) holding the FrSky R-XSR receiver with its dual 90° V-diversity whip antennas exiting through the rear arched opening.
   - **Level 2 (Z = 37 mm deck top):** middle flight-controller deck tied into all six structural shell ribs (with four `24.3 × 12 mm` bosses descending to suspend the ventral optical sensor).
   - **Level 3 (Z = 61 mm crown top):** upper domed canopy collar cradling the navigation puck with unobstructed sky view and vertical separation above the battery and wiring.
 - Blend six integrated landing pads smoothly beneath the arm roots (`r = 58 mm`, provisional) with their flat bottoms on **Z = 0 mm**.
@@ -49,6 +49,8 @@ On a fixed-pitch hexacopter, the controller combines a total thrust request with
 
 **Optical flow & LiDAR sensor.** A downward-facing **MicoAir MTF-01P** 2-in-1 optical flow (PMW3901, 42° FOV, > 8 cm min distance) and 12 m laser ToF LiDAR rangefinder (808 nm, 1.5° FOV, 0.02–12 m indoor / 8 m bright sun, 100 Hz UART with native `Mavlink_px4` support). Dimensions are `33.2 × 20.8 × 16.8 mm` with `24.3 × 12 mm` (`Ø2.5 mm`) mounting holes and a mass of `8.0 g`. Seat it downward-facing in the forward Level 1 ventral bay (`[0, −26, 5] mm`, provisional) with its optical face flush with the belly underside at `Z = 5 mm`. [MicoAir MTF-01P product page](https://www.unmannedtechshop.co.uk/products/mtf-01p-2-in-1-optical-flow-12m-lidar-range-sensor-stop-crashing-into-the-floor)
 
+**RC receiver.** A **FrSky R-XSR** 2.4 GHz micro receiver (16-channel SBUS / 8-channel CPPM, Smart Port / F.Port telemetry, `16 × 11 × 5.4 mm`, `1.5 g`) with dual IPEX MHF3 diversity whip antennas. Seat it on the rear Level 1 deck (`[0, +26, 8] mm`, provisional) directly below the CUAV V5 Nano rear header, routing the two diversity antennas in a 90° V out through the rear (`+Y`) arched opening clear of the propellers.
+
 The two CUAV identifications still need confirmation from the physical labels.
 
 ## Mass and centre of gravity
@@ -70,5 +72,6 @@ Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material esti
 | Navigation puck (CUAV NEO V2) | 1 | 33.0 | 33.0 | [CUAV NEO V2 specification](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html) |
 | Battery pack (illustrative 62 × 26 × 20 mm) | 1 | 94.0 | 94.0 | Measured battery pack mass (pack dimensions remain illustrative) |
 | Optical flow & LiDAR (MicoAir MTF-01P) | 1 | 8.0 | 8.0 | MicoAir specification (downward-facing ventral bay) |
+| RC receiver (FrSky R-XSR) | 1 | 1.5 | 1.5 | FrSky specification (rear Level 1 bay, dual V-diversity antennas) |
 
-ESCs, power distribution, wiring harness, radio receiver, and fasteners are not yet modelled and are omitted from this subtotal (~401.5 g, ~3.94 N). Stacking the battery, flight controller and navigation puck centrally on Levels 1–3 with the 8 g optical sensor tucked into the forward ventral bay keeps the assembled centre of gravity within 0.4 mm of the XY origin (`[0.2, −0.4, 34.6] mm`).
+ESCs, power distribution, wiring harness, and fasteners are not yet modelled and are omitted from this subtotal (~403.0 g, ~3.95 N). Stacking the battery, flight controller and navigation puck centrally with the 8 g optical sensor forward and 1.5 g receiver rearward keeps the assembled centre of gravity within 0.3 mm of the XY origin (`[0.2, −0.3, 34.5] mm`).

@@ -28,5 +28,11 @@
     "detail": "MicoAir MTF-01P · 8 g",
     "massG": 8,
     "anchor": [-10, -36.4, 13]
+  },
+  {
+    "name": "RC receiver",
+    "detail": "FrSky R-XSR · 1.5 g",
+    "massG": 1.5,
+    "anchor": [-28, 62.5, 17]
   }
 ]

@@ -1,6 +1,7 @@
 use <battery.scad>
 use <cuav.scad>
 use <mtf01p.scad>
+use <rxsr.scad>
 
 $fn = 36;
 
@@ -29,6 +30,7 @@ foot_radius = 58;                                   // Integrated monocoque land
 
 battery_pos = [0, 0, lower_deck_z];
 sensor_pos = [0, -26, 5];                           // Level 1 ventral bay: MTF-01P optical face flush at Z = 5 mm
+rx_pos = [0, 26, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
 fc_pos = [0, 0, mid_deck_z];
 puck_pos = [0, 0, upper_deck_z];
 
@@ -250,6 +252,7 @@ module fixed_assembly() {
     printed_airframe();
     translate(battery_pos) battery_pack();
     translate(sensor_pos) optical_flow_lidar();
+    translate(rx_pos) rc_receiver();
     translate(fc_pos) flight_controller();
     translate(puck_pos) navigation_puck();
 
