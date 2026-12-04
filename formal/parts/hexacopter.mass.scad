@@ -17,7 +17,7 @@ if (export_part == "metadata") {
     echo(str("part\tpropellers\tPropellers (101.6 mm / 4 in 2-blade)\t", arm_count, "\t2.0\tEstimated for 4-inch polycarbonate propellers with M5 nut"));
     echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
     echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
-    echo("part\tbattery\tBattery pack (illustrative)\t1\t94.0\tMeasured battery pack mass (illustrative envelope)");
+    echo("part\tbattery\tBattery pack (4S 3000 mAh LiPo)\t1\t290.0\tSpecified 4S 3000 mAh pack mass (illustrative 136x42x24 mm envelope)");
     echo("part\tsensor\tOptical flow & LiDAR (MicoAir MTF-01P)\t1\t8.0\tMicoAir specification");
     echo("part\trx\tRC receiver (FrSky R-XSR)\t1\t1.5\tFrSky specification");
     echo("part\tvtx\tDigital VTX & antenna (Walksnail Ascent Lite)\t1\t7.0\tCaddx VTX board (6.0 g) plus estimated 5.8 GHz IPEX-1 antenna (~1.0 g)");
@@ -47,7 +47,7 @@ if (export_part == "metadata") {
 } else if (export_part == "battery") {
     translate(battery_pos) battery_pack();
 } else if (export_part == "sensor") {
-    translate(sensor_pos) optical_flow_lidar();
+    translate(sensor_pos) rotate([0, 0, 90]) optical_flow_lidar();
 } else if (export_part == "rx") {
     translate(rx_pos) rc_receiver();
 } else if (export_part == "vtx") {

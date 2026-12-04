@@ -71,13 +71,14 @@ module walksnail_vtx() {
             translate([x, y, -0.2]) cylinder(h = total_h + 0.4, d = 2.2, $fn = 14);
     }
 
-    // 5.8 GHz IPEX-1 linear dipole antenna routed under the Level 3 deck and cleanly out the rear (+Y) window.
+    // 5.8 GHz IPEX-1 linear dipole antenna routed past the rear R-XSR, under Level 2, and out the +Y window.
     ant_path = [
         [0, board / 2 - 2.2, 2.8],
-        [0, 44.0, 3.0],
-        [0, 62.0, 6.5],
-        [0, 69.0, 14.0],
-        [0, 73.0, 27.5],
+        [12.0, 24.0, 3.0],
+        [12.0, 44.0, 3.5],
+        [6.0, 62.0, 7.5],
+        [0, 70.0, 17.0],
+        [0, 74.0, 30.5],
     ];
     for (i = [0 : len(ant_path) - 2])
         hull()
@@ -85,7 +86,7 @@ module walksnail_vtx() {
                 translate(ant_path[end]) sphere(d = 1.8, $fn = 12);
     // 5.8 GHz dipole sleeve at the rear tip.
     hull() {
-        translate(ant_path[3]) sphere(d = 4.2, $fn = 16);
         translate(ant_path[4]) sphere(d = 4.2, $fn = 16);
+        translate(ant_path[5]) sphere(d = 4.2, $fn = 16);
     }
 }
