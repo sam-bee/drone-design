@@ -24,8 +24,8 @@ $1 == "vertex" {
     if (vertices == 0 || z < min_z) min_z = z
     vertices++
 
-    # Look for the four exterior edges of the flight controller on Level 3 (Z = 44..58 mm).
-    if (z >= 54 && z <= 58.2) {
+    # Look for the four exterior edges of the flight controller on Level 4 (Z = 64.5..78.5 mm).
+    if (z >= 74.5 && z <= 78.7) {
         if (near(x, -20, 0.5) && near(y, 0, 29)) controller_left = 1
         if (near(x, 20, 0.5) && near(y, 0, 29)) controller_right = 1
         if (near(y, -30, 0.5) && near(x, 0, 19)) controller_front = 1
@@ -39,17 +39,17 @@ $1 == "vertex" {
     }
 
     # Both ends of the MTF-01P optical flow & LiDAR module in the forward ventral bay (Z = 5..21.8 mm).
-    if (near(y, -26, 10.6) && z >= 5 && z <= 22) {
+    if (near(y, -28, 10.6) && z >= 5 && z <= 22) {
         if (near(x, -16.6, 0.3)) sensor_left = 1
         if (near(x, 16.6, 0.3)) sensor_right = 1
     }
 
-    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 26, 8]) and V-antenna tips.
-    if (near(y, 26, 5.7) && z >= 8 && z <= 13.6) {
+    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 32, 8]) and V-antenna tips.
+    if (near(y, 32, 5.7) && z >= 8 && z <= 13.6) {
         if (near(x, -8, 0.3)) rx_left = 1
         if (near(x, 8, 0.3)) rx_right = 1
     }
-    if (near(y, 62.5, 1.5) && near(z, 17, 1.5)) {
+    if (near(y, 68.5, 1.5) && near(z, 17, 1.5)) {
         if (near(x, -28, 1.5)) rx_ant_right = 1
         if (near(x, 28, 1.5)) rx_ant_left = 1
     }
@@ -59,22 +59,32 @@ $1 == "vertex" {
         if (near(x, -15.25, 0.3) && near(y, 0, 14)) vtx_left = 1
         if (near(x, 15.25, 0.3) && near(y, 0, 14)) vtx_right = 1
     }
-    if (near(x, 0, 2.5) && near(y, 62, 2.5) && near(z, 61.5, 2.5)) {
+    if (near(x, 0, 2.5) && near(y, 73, 2.5) && near(z, 61.5, 2.5)) {
         vtx_ant_tip = 1
     }
 
-    # Front Walksnail Ascent Lite micro camera (14 x 12 x 15 mm at [0, -49, 36], lens front at Y = -64 mm).
-    if (near(z, 36, 6.2) && y >= -58 && y <= -48.5) {
+    # Front Walksnail Ascent Lite micro camera (14 x 12 x 15 mm at [0, -58, 36], lens front at Y = -73 mm).
+    if (near(z, 36, 6.2) && y >= -67 && y <= -57.5) {
         if (near(x, -7, 0.3)) camera_left = 1
         if (near(x, 7, 0.3)) camera_right = 1
     }
-    if (near(y, -64, 0.3) && near(x, 0, 6) && near(z, 36, 6)) {
+    if (near(y, -73, 0.3) && near(x, 0, 6) && near(z, 36, 6)) {
         camera_lens = 1
     }
 
-    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 68..84 mm).
+    # Level 3 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 42], rear I/O at Y = +44.5 mm).
+    if (z >= 42 && z <= 43.8) {
+        if (near(x, -28, 0.3) && near(y, 0, 40)) sbc_left = 1
+        if (near(x, 28, 0.3) && near(y, 0, 40)) sbc_right = 1
+        if (near(y, -42.5, 0.3) && near(x, 0, 26)) sbc_front = 1
+    }
+    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 54 && z <= 59.5) {
+        sbc_rear_io = 1
+    }
+
+    # Points on all four sides of the top rim establish the navigation puck on Level 5 (Z = 86..102 mm).
     puck_radius = sqrt(x * x + y * y)
-    if (z >= 80.5 && z <= 84.2 && puck_radius >= 27 && puck_radius <= 30.5) {
+    if (z >= 98.5 && z <= 102.2 && puck_radius >= 27 && puck_radius <= 30.5) {
         if (x < -10) puck_left = 1
         if (x > 10) puck_right = 1
         if (y < -10) puck_front = 1
@@ -121,7 +131,7 @@ END {
         failed = 1
     }
     if (!controller_left || !controller_right || !controller_front || !controller_rear) {
-        print "Expected the flight controller enclosure on Level 3"
+        print "Expected the flight controller enclosure on Level 4"
         failed = 1
     }
     if (!pack_left || !pack_right) {
@@ -144,8 +154,12 @@ END {
         print "Expected the Walksnail Ascent Lite micro FPV camera on the nose (-Y)"
         failed = 1
     }
+    if (!sbc_left || !sbc_right || !sbc_front || !sbc_rear_io) {
+        print "Expected the Radxa ROCK 5C companion computer on Level 3"
+        failed = 1
+    }
     if (!puck_left || !puck_right || !puck_front || !puck_rear) {
-        print "Expected the navigation puck on Level 4"
+        print "Expected the navigation puck on Level 5"
         failed = 1
     }
     for (i = 0; i < 6; i++) {
