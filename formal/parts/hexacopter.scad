@@ -19,24 +19,24 @@ bell_height = 17;
 
 // Provisional monocoque airframe, propeller pitch, and vertical component stack (mm).
 // Structural details, shell thickness, and exact layout will be refined as James's design matures.
-body_waist_radius = 61;                             // Central monocoque waist outer radius (clears 85x56 mm ROCK 5C)
-belly_z = 32;                                       // Underside of monocoque belly above underslung 4S battery
-lower_deck_z = 35;                                  // Level 1: Walksnail VTX, rear R-XSR & starboard/port MTF-01P bay
-sbc_deck_z = 47;                                    // Level 2: Radxa ROCK 5C companion computer deck top
-fc_deck_z = 69.5;                                   // Level 3: flight controller deck top
-upper_deck_z = 91;                                  // Level 4: navigation puck crown top
+hex_radius = 66;                                    // Regular-hexagon central hub circumradius (~114 mm across flats)
+belly_z = 32;                                       // Continuous flat undercarriage plane (hexagon hub + arm undersides)
+lower_deck_z = 35;                                  // Level 1: Walksnail VTX, rear R-XSR & flush -X MTF-01P bay
+sbc_deck_z = 52;                                    // Level 2: Radxa ROCK 5C companion computer deck top
+fc_deck_z = 74.5;                                   // Level 3: flight controller deck top
+upper_deck_z = 96;                                  // Level 4: navigation puck crown top
 arm_pod_diameter = 22;                              // Clears 12x12 mm M2 bolt pattern and 20.8 mm bell
 arm_pod_thickness = 6;
-motor_base_z = 32;
-propeller_base_z = motor_base_z + bell_height + 1;  // 50 mm
+motor_base_z = belly_z + arm_pod_thickness;         // 38 mm (directly atop the flat Z = 32 mm undercarriage)
+propeller_base_z = motor_base_z + bell_height + 1;  // 56 mm
 propeller_pitch = 50.8;                             // Provisional 2 in geometric pitch
-foot_radius = 74;                                   // Integrated monocoque landing pad ring radius (clears underslung 4S pack)
+foot_radius = 78;                                   // Integrated monocoque landing pad ring radius (clears underslung 4S pack)
 
-battery_pos = [0, 0, 6];                            // Underslung 4S 3000 mAh LiPo (136x42x24 mm, 6 mm ground clearance)
-sensor_pos = [-39, 0, 27];                          // Level 1 -X ventral pocket: MTF-01P rotated 90 deg, clear of battery FOV
+battery_pos = [0, 0, 7];                            // Underslung 4S 3000 mAh LiPo (136x42x24 mm, 7 mm ground clearance)
+sensor_pos = [-38.5, 0, belly_z];                   // Flush with flat Z = 32 mm hex underside, rotated 90 deg clear of battery FOV
 rx_pos = [0, 35, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
 vtx_pos = [0, 0, lower_deck_z];                     // Level 1 centre: Walksnail Ascent Lite VTX + rear 5.8 GHz antenna
-camera_pos = [0, -58, 39];                          // Front nose mount (-Y): Walksnail Ascent Lite 14x12x15 mm camera
+camera_pos = [0, -57, 41];                          // Front flat hex face (-Y): Walksnail Ascent Lite 14x12x15 mm camera
 sbc_pos = [0, 0, sbc_deck_z];                       // Level 2 centre: Radxa ROCK 5C (85x56 mm, RJ45/USB-A facing +Y)
 fc_pos = [0, 0, fc_deck_z];
 puck_pos = [0, 0, upper_deck_z];
@@ -44,54 +44,69 @@ puck_pos = [0, 0, upper_deck_z];
 // The animation entry point sets this while reusing the same geometry and dimensions.
 animation_export = false;
 
-// Sculpted single-piece monocoque central shell with underslung 4S battery cradle and four internal levels
-// (Level 1 VTX/R-XSR/MTF-01P, Level 2 ROCK 5C, Level 3 FC, Level 4 GNSS crown) plus wide arched bays.
+module loft_slice(r, z, fillet = 0, sides = 6) {
+    translate([0, 0, z])
+        linear_extrude(height = 0.2)
+            if (fillet > 0)
+                offset(r = fillet, $fn = 24) circle(r = r - fillet, $fn = sides);
+            else
+                circle(r = r, $fn = sides);
+}
+
+// 2D planform of the single continuous flat undercarriage plate spanning the regular-hexagon
+// central hub base and the undersides of all six arms out to the circular motor pods.
+module undercarriage_2d() {
+    offset(r = -6, $fn = 20) offset(r = 6, $fn = 20) {
+        circle(r = hex_radius, $fn = 6);
+        for (i = [0 : arm_count - 1])
+            rotate([0, 0, i * 360 / arm_count]) {
+                hull() {
+                    translate([hex_radius - 6, 0]) circle(d = 16, $fn = 20);
+                    translate([motor_radius - 13, 0]) circle(d = 10, $fn = 20);
+                }
+                hull() {
+                    translate([motor_radius - 13, 0]) circle(d = 10, $fn = 20);
+                    translate([motor_radius, 0]) circle(d = arm_pod_diameter, $fn = 32);
+                }
+            }
+    }
+}
+
+// Sculpted single-piece monocoque central shell rising from a regular-hexagon base on the
+// continuous flat Z = 32 mm undercarriage into a circular crown collar, with four internal levels
+// (Level 1 VTX/R-XSR/MTF-01P, Level 2 ROCK 5C, Level 3 FC, Level 4 GNSS crown) and arched flat-face bays.
 module monocoque_core() {
     difference() {
         union() {
-            // Continuous revolved outer fuselage envelope with smooth belly-to-crown curvature.
-            rotate_extrude($fn = 48)
-                polygon([
-                    [0, belly_z], [53, belly_z], [58, 36], [body_waist_radius, 44],
-                    [body_waist_radius, 63], [58, 74], [52, 82], [42, 87], [32, upper_deck_z],
-                    [0, upper_deck_z]
-                ]);
+            // Single continuous flat undercarriage plate spanning the regular hexagon and all six arms.
+            translate([0, 0, belly_z])
+                linear_extrude(height = lower_deck_z - belly_z)
+                    undercarriage_2d();
 
-            // Low-profile underslung battery guide rails hugging the 42 mm wide 4S pack.
-            for (side = [-1, 1])
-                hull() {
-                    translate([side * 23.2, -40, belly_z + 1]) sphere(d = 3.2, $fn = 12);
-                    translate([side * 23.2,  40, belly_z + 1]) sphere(d = 3.2, $fn = 12);
-                    translate([side * 23.2, -36, belly_z - 4.5]) sphere(d = 3.0, $fn = 12);
-                    translate([side * 23.2,  36, belly_z - 4.5]) sphere(d = 3.0, $fn = 12);
-                }
-
-            // Sculpted ventral sensor pocket on -X framing the MTF-01P optical flow & LiDAR module.
-            translate([sensor_pos[0], sensor_pos[1], sensor_pos[2]])
-                hull()
-                    for (x = [-10.0, 10.0], y = [-16.0, 16.0])
-                        translate([x, y, 0]) cylinder(h = belly_z - sensor_pos[2] + 3.0, r = 2.6, $fn = 14);
+            // Lofted hexagonal-base monocoque dome tapering smoothly into the circular GNSS crown.
+            hull() { loft_slice(hex_radius, belly_z, 0, 6); loft_slice(hex_radius + 1, 42, 2, 6); }
+            hull() { loft_slice(hex_radius + 1, 42, 2, 6); loft_slice(hex_radius + 1, 68, 3, 6); }
+            hull() { loft_slice(hex_radius + 1, 68, 3, 6); loft_slice(58, 80, 8, 6); }
+            hull() { loft_slice(58, 80, 8, 6); loft_slice(46, 90, 14, 6); }
+            hull() { loft_slice(46, 90, 14, 6); loft_slice(32, upper_deck_z - 0.2, 0, 48); }
         }
 
         // Hollow internal electronics bay spanning Levels 1-3 (clears VTX, R-XSR, MTF-01P, ROCK 5C & FC).
-        translate([0, 0, lower_deck_z])
-            rotate_extrude($fn = 48)
-                polygon([
-                    [0, 0], [52.5, 0], [55.0, 9], [55.0, 29],
-                    [52.0, 39], [45.0, 47], [33.0, 52.5], [0, 52.5]
-                ]);
+        hull() { loft_slice(59.5, lower_deck_z, 2, 6); loft_slice(60.0, 69, 3, 6); }
+        hull() { loft_slice(60.0, 69, 3, 6); loft_slice(51.5, 80, 7, 6); }
+        hull() { loft_slice(51.5, 80, 7, 6); loft_slice(33.0, upper_deck_z - 3.7, 0, 48); }
 
-        // Six wide arched side openings between the arm-root structural ribs.
+        // Six wide arched openings centred on the six flat hexagonal faces.
         for (i = [0 : arm_count - 1])
             rotate([0, 0, i * 360 / arm_count + 30])
-                translate([53, 0, 0])
+                translate([55, 0, 0])
                     hull() {
                         translate([0, -16, 41]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
                         translate([0,  16, 41]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0, -17, 56]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0,  17, 56]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0, -11, 76]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
-                        translate([0,  11, 76]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0, -17, 60]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0,  17, 60]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0, -11, 81]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
+                        translate([0,  11, 81]) rotate([0, 90, 0]) cylinder(h = 34, d = 12, center = true, $fn = 20);
                     }
 
         // Twin belly strap pass-through slots at Y = +/-22 mm for the underslung 4S battery straps.
@@ -99,12 +114,12 @@ module monocoque_core() {
             translate([side * 22.5, y, belly_z + 1.5])
                 cube([3.2, 11.0, 8.0], center = true);
 
-        // Ventral cutout for the downward-facing MTF-01P optical flow & LiDAR bay (rotated 90 deg along Y).
-        translate([sensor_pos[0], sensor_pos[1], sensor_pos[2] + 4.0])
-            cube([21.6, 34.0, 9.0], center = true);
+        // Flush ventral cutout in the flat hexagonal undercarriage for the downward MTF-01P (rotated 90 deg).
+        translate([sensor_pos[0], sensor_pos[1], belly_z + 1.5])
+            cube([21.6, 34.0, 5.0], center = true);
     }
 
-    // Level 2 companion-computer deck (85 x 56 mm Radxa ROCK 5C) tied into all six ribs,
+    // Level 2 companion-computer deck (85 x 56 mm Radxa ROCK 5C) tied into all six hex corner ribs,
     // with a -X side shelf suspending the four MTF-01P ventral mounting bosses.
     translate([0, 0, sbc_deck_z - 2.5]) {
         hull()
@@ -117,17 +132,17 @@ module monocoque_core() {
             rotate([0, 0, i * 360 / arm_count])
                 hull() {
                     translate([24, 0, 0]) cylinder(h = 2.5, d = 8, $fn = 16);
-                    translate([54, 0, 0]) cylinder(h = 2.5, d = 8, $fn = 16);
+                    translate([58, 0, 0]) cylinder(h = 2.5, d = 8, $fn = 16);
                 }
     }
 
-    // Four vertical mounting bosses (12 x 24.3 mm rotated spacing) suspending the MTF-01P
-    // from the underside of the Level 2 side shelf into the -X ventral pocket.
+    // Four vertical mounting bosses (12 x 24.3 mm rotated spacing) suspending the flush MTF-01P
+    // from the underside of the Level 2 side shelf.
     for (x = [-6.0, 6.0], y = [-12.15, 12.15])
         translate([sensor_pos[0] + x, sensor_pos[1] + y, sensor_pos[2] + 16.5])
             cylinder(h = (sbc_deck_z - 2.5) - (sensor_pos[2] + 16.5) + 0.8, d = 4.5, $fn = 16);
 
-    // Level 3 flight-controller deck tied seamlessly into the six monocoque shell ribs.
+    // Level 3 flight-controller deck tied seamlessly into the six hexagonal corner ribs.
     translate([0, 0, fc_deck_z - 3]) {
         hull()
             for (x = [-17, 17], y = [-26, 26])
@@ -136,53 +151,60 @@ module monocoque_core() {
             rotate([0, 0, i * 360 / arm_count])
                 hull() {
                     translate([20, 0, 0]) cylinder(h = 3, d = 10, $fn = 16);
-                    translate([52.5, 0, 0]) cylinder(h = 3, d = 10, $fn = 16);
+                    translate([54, 0, 0]) cylinder(h = 3, d = 10, $fn = 16);
                 }
     }
 
-    // Twin sculpted monocoque nose cheeks cradling the Walksnail Ascent Lite micro camera.
+    // Twin sculpted monocoque nose cheeks emerging from the flat -Y hex face around the micro FPV camera.
     for (side = [-1, 1]) {
         hull() {
-            translate([side * 26.5, -52.5, camera_pos[2] - 4]) sphere(d = 5.0, $fn = 14);
-            translate([side * 26.5, -52.5, camera_pos[2] + 4]) sphere(d = 5.0, $fn = 14);
+            translate([side * 25.0, -54.5, camera_pos[2] - 4]) sphere(d = 5.0, $fn = 14);
+            translate([side * 25.0, -54.5, camera_pos[2] + 4]) sphere(d = 5.0, $fn = 14);
             translate([side * 8.2, camera_pos[1] - 4.0, camera_pos[2] - 3.5]) sphere(d = 3.2, $fn = 14);
             translate([side * 8.2, camera_pos[1] - 4.0, camera_pos[2] + 3.5]) sphere(d = 3.2, $fn = 14);
         }
     }
 }
 
-// Smooth integrated landing leg descending from each arm-root shoulder down to a flat pad on Z = 0,
-// framing the underslung 4S 3000 mAh battery with clean ground and lateral clearance.
+// Smooth integrated landing leg descending from each arm underside (outside the regular hexagon)
+// down to a flat pad on Z = 0, framing the underslung 4S 3000 mAh battery.
 module monocoque_foot() {
     hull() {
         translate([foot_radius, 0, 0]) cylinder(h = 2, d = 12, $fn = 20);
-        translate([foot_radius - 5, 0, 19]) scale([1.0, 0.9, 1.0]) sphere(d = 9, $fn = 16);
+        translate([foot_radius - 5, 0, 16]) scale([1.0, 0.9, 1.0]) sphere(d = 9, $fn = 16);
     }
     hull() {
-        translate([foot_radius - 5, 0, 19]) scale([1.0, 0.9, 1.0]) sphere(d = 9, $fn = 16);
-        translate([body_waist_radius - 3, 0, 38]) scale([1.1, 1.3, 1.0]) sphere(d = 13, $fn = 16);
+        translate([foot_radius - 5, 0, 16]) scale([1.0, 0.9, 1.0]) sphere(d = 9, $fn = 16);
+        translate([hex_radius + 2, 0, belly_z + 1.5]) cylinder(h = 1.5, d = 11, $fn = 16);
     }
 }
 
-// Streamlined tapered arm flowing smoothly out of the monocoque waist to the motor pod.
+// Sculpted monocoque dorsal arm fairing sitting flush atop the continuous flat Z = 32 mm undercarriage.
 module monocoque_arm() {
-    // Wide faired root transition blending continuously into the central shell.
-    hull() {
-        translate([body_waist_radius - 4, 0, 38]) scale([0.75, 1.45, 1.05]) sphere(d = 18, $fn = 18);
-        translate([body_waist_radius + 24, 0, 33]) scale([0.85, 1.0, 0.72]) sphere(d = 13, $fn = 18);
-    }
-    // Tapered oval-section arm boom spanning out to the 4-inch clearance radius.
-    hull() {
-        translate([body_waist_radius + 24, 0, 33]) scale([0.85, 1.0, 0.72]) sphere(d = 13, $fn = 18);
-        translate([motor_radius - 13, 0, motor_base_z - arm_pod_thickness / 2])
-            scale([0.85, 1.0, 0.68]) sphere(d = 10, $fn = 18);
-    }
-    // Smooth flare into the circular motor mount pod.
-    hull() {
-        translate([motor_radius - 13, 0, motor_base_z - arm_pod_thickness / 2])
-            scale([0.85, 1.0, 0.68]) sphere(d = 10, $fn = 18);
-        translate([motor_radius, 0, motor_base_z - arm_pod_thickness])
-            cylinder(h = arm_pod_thickness, d1 = arm_pod_diameter - 3, d2 = arm_pod_diameter, $fn = 32);
+    intersection() {
+        union() {
+            // Smooth root transition blending the hexagonal corner pillar into the arm spine.
+            hull() {
+                translate([hex_radius - 5, 0, belly_z + 8]) scale([0.75, 1.25, 1.0]) sphere(d = 17, $fn = 18);
+                translate([hex_radius + 26, 0, belly_z + 4.5]) scale([0.85, 1.0, 0.72]) sphere(d = 12, $fn = 18);
+            }
+            // Tapered dorsal arm rib running out to the motor mount pod.
+            hull() {
+                translate([hex_radius + 26, 0, belly_z + 4.5]) scale([0.85, 1.0, 0.72]) sphere(d = 12, $fn = 18);
+                translate([motor_radius - 13, 0, belly_z + arm_pod_thickness / 2])
+                    scale([0.85, 1.0, 0.65]) sphere(d = 10, $fn = 18);
+            }
+            // Smooth flare into the circular motor mount pod (flat bottom on Z = belly_z).
+            hull() {
+                translate([motor_radius - 13, 0, belly_z + arm_pod_thickness / 2])
+                    scale([0.85, 1.0, 0.65]) sphere(d = 10, $fn = 18);
+                translate([motor_radius, 0, belly_z])
+                    cylinder(h = arm_pod_thickness, d = arm_pod_diameter, $fn = 32);
+            }
+        }
+        // Clip strictly at Z >= belly_z so the entire arm underside remains coplanar with the flat undercarriage.
+        translate([-10, -arm_pod_diameter, belly_z])
+            cube([motor_radius + arm_pod_diameter + 20, arm_pod_diameter * 2, 40]);
     }
 }
 
