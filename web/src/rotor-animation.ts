@@ -9,7 +9,7 @@ type RotorDefinition = {
   mirrorY?: boolean
 }
 
-type RotorManifest = { body: string; rotor: string; rotors: RotorDefinition[] }
+type RotorManifest = { body: string; components?: string; rotor: string; rotors: RotorDefinition[] }
 
 type SimStateMessage = {
   type: 'state'
@@ -23,6 +23,8 @@ type SimStateMessage = {
 function isManifest(value: unknown): value is RotorManifest {
   if (typeof value !== 'object' || value === null ||
       !('body' in value) || typeof value.body !== 'string' || !/^[\w.-]+\.stl$/.test(value.body) ||
+      ('components' in value && value.components !== undefined &&
+        (typeof value.components !== 'string' || !/^[\w.-]+\.stl$/.test(value.components))) ||
       !('rotor' in value) || typeof value.rotor !== 'string' || !/^[\w.-]+\.stl$/.test(value.rotor) ||
       !('rotors' in value) || !Array.isArray(value.rotors) || value.rotors.length === 0) return false
 
@@ -44,7 +46,10 @@ function isSimState(value: unknown): value is SimStateMessage {
     'anglesRad' in value && Array.isArray(value.anglesRad) && value.anglesRad.every(Number.isFinite)
 }
 
-export async function loadRotorAnimation(material: THREE.Material) {
+export async function loadRotorAnimation(
+  bodyMaterial: THREE.Material,
+  componentMaterial: THREE.Material = bodyMaterial,
+) {
   try {
     const response = await fetch('/compiled/model.rotors.json')
     if (!response.ok) return undefined
@@ -52,17 +57,19 @@ export async function loadRotorAnimation(material: THREE.Material) {
     if (!isManifest(manifest)) return undefined
 
     const loader = new STLLoader()
-    const [bodyGeometry, rotorGeometry] = await Promise.all([
+    const [bodyGeometry, componentsGeometry, rotorGeometry] = await Promise.all([
       loader.loadAsync('/compiled/' + manifest.body),
+      manifest.components ? loader.loadAsync('/compiled/' + manifest.components) : Promise.resolve(undefined),
       loader.loadAsync('/compiled/' + manifest.rotor),
     ])
     const group = new THREE.Group()
-    group.add(new THREE.Mesh(bodyGeometry, material))
+    group.add(new THREE.Mesh(bodyGeometry, bodyMaterial))
+    if (componentsGeometry) group.add(new THREE.Mesh(componentsGeometry, componentMaterial))
     const rotors = manifest.rotors.map(definition => {
       const pivot = new THREE.Group()
       pivot.position.set(...definition.pivot)
       pivot.rotation.z = THREE.MathUtils.degToRad(definition.angleDeg)
-      const mesh = new THREE.Mesh(rotorGeometry, material)
+      const mesh = new THREE.Mesh(rotorGeometry, componentMaterial)
       if (definition.mirrorY) mesh.scale.y = -1
       pivot.add(mesh)
       group.add(pivot)

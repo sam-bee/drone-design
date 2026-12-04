@@ -298,8 +298,7 @@ module rotor() {
     propeller();
 }
 
-module fixed_assembly() {
-    printed_airframe();
+module fixed_components() {
     translate(battery_pos) battery_pack();
     translate(sensor_pos) rotate([0, 0, 90]) optical_flow_lidar();
     translate(rx_pos) rc_receiver();
@@ -312,6 +311,11 @@ module fixed_assembly() {
     for (i = [0 : arm_count - 1])
         rotate([0, 0, i * 360 / arm_count])
             translate([motor_radius, 0, motor_base_z]) motor_stator();
+}
+
+module fixed_assembly() {
+    printed_airframe();
+    fixed_components();
 }
 
 module rotors() {

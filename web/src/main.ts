@@ -42,9 +42,10 @@ systemTheme.addEventListener('change', () => {
 updateTheme()
 
 async function start() {
-  const material = new THREE.MeshStandardMaterial({ color: '#647c80', roughness: .64, metalness: .12 })
-  const animation = await loadRotorAnimation(material)
-  const model = animation?.group ?? new THREE.Mesh(await new STLLoader().loadAsync('/compiled/model.stl'), material)
+  const bodyMaterial = new THREE.MeshStandardMaterial({ color: '#829a90', roughness: .68, metalness: .08 })
+  const componentMaterial = new THREE.MeshStandardMaterial({ color: '#2b473b', roughness: .48, metalness: .22 })
+  const animation = await loadRotorAnimation(bodyMaterial, componentMaterial)
+  const model = animation?.group ?? new THREE.Mesh(await new STLLoader().loadAsync('/compiled/model.stl'), bodyMaterial)
 
   const stage = element('stage')
   if (animation) stage.parentElement!.classList.add('has-rotors')
@@ -99,7 +100,10 @@ async function start() {
   const key = new THREE.DirectionalLight(0xfff7e9, 2.4)
   key.position.copy(centre).addScaledVector(new THREE.Vector3(-2, -3, 5), radius)
   key.target.position.copy(centre)
-  scene.add(key, key.target)
+  const fill = new THREE.DirectionalLight(0xe4f2ec, 0.75)
+  fill.position.copy(centre).addScaledVector(new THREE.Vector3(3, 2, -1), radius)
+  fill.target.position.copy(centre)
+  scene.add(key, key.target, fill, fill.target)
 
   // Choose grid spacing in a 1, 2, 5 sequence at the scale of this design.
   const idealStep = radius / 6
