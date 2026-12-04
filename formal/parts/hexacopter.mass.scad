@@ -20,6 +20,8 @@ if (export_part == "metadata") {
     echo("part\tbattery\tBattery pack (illustrative)\t1\t94.0\tMeasured battery pack mass (illustrative envelope)");
     echo("part\tsensor\tOptical flow & LiDAR (MicoAir MTF-01P)\t1\t8.0\tMicoAir specification");
     echo("part\trx\tRC receiver (FrSky R-XSR)\t1\t1.5\tFrSky specification");
+    echo("part\tvtx\tDigital VTX & antenna (Walksnail Ascent Lite)\t1\t7.0\tCaddx VTX board (6.0 g) plus estimated 5.8 GHz IPEX-1 antenna (~1.0 g)");
+    echo("part\tcamera\tFPV camera (Walksnail Ascent Lite)\t1\t2.5\tEstimated share of ~9.5 g Walksnail Ascent Lite Kit (14x12x15 mm micro camera)");
 } else if (export_part == "airframe") {
     printed_airframe();
 } else if (export_part == "motors") {
@@ -47,4 +49,8 @@ if (export_part == "metadata") {
     translate(sensor_pos) optical_flow_lidar();
 } else if (export_part == "rx") {
     translate(rx_pos) rc_receiver();
+} else if (export_part == "vtx") {
+    translate(vtx_pos) walksnail_vtx();
+} else if (export_part == "camera") {
+    translate(camera_pos) walksnail_camera();
 }

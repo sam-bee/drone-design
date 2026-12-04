@@ -9,13 +9,13 @@
     "name": "Flight controller",
     "detail": "Likely CUAV V5 Nano · 50 g",
     "massG": 50,
-    "anchor": [0, -29, 44]
+    "anchor": [20, -10, 51]
   },
   {
     "name": "Navigation puck",
     "detail": "Likely CUAV NEO V2 · 33 g",
     "massG": 33,
-    "anchor": [0, 0, 77]
+    "anchor": [0, 0, 84]
   },
   {
     "name": "Battery pack",
@@ -34,5 +34,17 @@
     "detail": "FrSky R-XSR · 1.5 g",
     "massG": 1.5,
     "anchor": [-28, 62.5, 17]
+  },
+  {
+    "name": "FPV camera",
+    "detail": "Walksnail Ascent Lite · 2.5 g",
+    "massG": 2.5,
+    "anchor": [0, -64, 36]
+  },
+  {
+    "name": "Digital VTX",
+    "detail": "Walksnail Ascent Lite · 7 g",
+    "massG": 7,
+    "anchor": [0, 62, 61.5]
   }
 ]

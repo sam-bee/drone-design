@@ -24,8 +24,8 @@ $1 == "vertex" {
     if (vertices == 0 || z < min_z) min_z = z
     vertices++
 
-    # Look for the four exterior edges of the flight controller on Level 2 (Z = 37..51 mm).
-    if (z >= 47 && z <= 51.2) {
+    # Look for the four exterior edges of the flight controller on Level 3 (Z = 44..58 mm).
+    if (z >= 54 && z <= 58.2) {
         if (near(x, -20, 0.5) && near(y, 0, 29)) controller_left = 1
         if (near(x, 20, 0.5) && near(y, 0, 29)) controller_right = 1
         if (near(y, -30, 0.5) && near(x, 0, 19)) controller_front = 1
@@ -54,9 +54,27 @@ $1 == "vertex" {
         if (near(x, 28, 1.5)) rx_ant_left = 1
     }
 
-    # Points on all four sides of the top rim establish the navigation puck on Level 3 (Z = 61..77 mm).
+    # Level 2 Walksnail Ascent Lite VTX board (30.5 x 30.5 x 3.5 mm at [0, 0, 34]) and rear 5.8 GHz antenna.
+    if (z >= 34 && z <= 35.8) {
+        if (near(x, -15.25, 0.3) && near(y, 0, 14)) vtx_left = 1
+        if (near(x, 15.25, 0.3) && near(y, 0, 14)) vtx_right = 1
+    }
+    if (near(x, 0, 2.5) && near(y, 62, 2.5) && near(z, 61.5, 2.5)) {
+        vtx_ant_tip = 1
+    }
+
+    # Front Walksnail Ascent Lite micro camera (14 x 12 x 15 mm at [0, -49, 36], lens front at Y = -64 mm).
+    if (near(z, 36, 6.2) && y >= -58 && y <= -48.5) {
+        if (near(x, -7, 0.3)) camera_left = 1
+        if (near(x, 7, 0.3)) camera_right = 1
+    }
+    if (near(y, -64, 0.3) && near(x, 0, 6) && near(z, 36, 6)) {
+        camera_lens = 1
+    }
+
+    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 68..84 mm).
     puck_radius = sqrt(x * x + y * y)
-    if (z >= 73.5 && z <= 77.2 && puck_radius >= 27 && puck_radius <= 30.5) {
+    if (z >= 80.5 && z <= 84.2 && puck_radius >= 27 && puck_radius <= 30.5) {
         if (x < -10) puck_left = 1
         if (x > 10) puck_right = 1
         if (y < -10) puck_front = 1
@@ -103,7 +121,7 @@ END {
         failed = 1
     }
     if (!controller_left || !controller_right || !controller_front || !controller_rear) {
-        print "Expected the flight controller enclosure on Level 2"
+        print "Expected the flight controller enclosure on Level 3"
         failed = 1
     }
     if (!pack_left || !pack_right) {
@@ -118,8 +136,16 @@ END {
         print "Expected the FrSky R-XSR receiver and V-antennas at the rear (+Y)"
         failed = 1
     }
+    if (!vtx_left || !vtx_right || !vtx_ant_tip) {
+        print "Expected the Walksnail Ascent Lite VTX on Level 2 and 5.8 GHz rear antenna"
+        failed = 1
+    }
+    if (!camera_left || !camera_right || !camera_lens) {
+        print "Expected the Walksnail Ascent Lite micro FPV camera on the nose (-Y)"
+        failed = 1
+    }
     if (!puck_left || !puck_right || !puck_front || !puck_rear) {
-        print "Expected the navigation puck on Level 3"
+        print "Expected the navigation puck on Level 4"
         failed = 1
     }
     for (i = 0; i < 6; i++) {
