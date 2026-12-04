@@ -24,6 +24,7 @@ function nearPoint(vertices, expected, tolerance = 0.02) {
 
 const metadata = JSON.parse(fs.readFileSync('compiled/model.rotors.json', 'utf8'))
 const body = binaryVertices(`compiled/${metadata.body}`)
+const components = metadata.components ? binaryVertices(`compiled/${metadata.components}`) : []
 const rotor = binaryVertices(`compiled/${metadata.rotor}`)
 const complete = [...fs.readFileSync('compiled/model.stl', 'utf8').matchAll(
   /vertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/g
@@ -81,6 +82,7 @@ for (const [index, [name, angle, direction]] of expected.entries()) {
   const tip = transform([50.8, 0, 1.1])
   check(nearPoint(complete, tip), `The full model is missing the outer tip at ${name}`)
   check(!nearPoint(body, tip), `The fixed body contains a rotating blade at ${name}`)
+  check(!nearPoint(components, tip), `The fixed components mesh contains a rotating blade at ${name}`)
 
   for (const section of sections) {
     for (const opposite of [false, true]) {

@@ -16,11 +16,20 @@ if [ -f "$animation" ]; then
     for part in body rotor; do
         openscad --hardwarnings --export-format binstl -D "export_part=\"$part\"" -o "$stage/$part.stl" "$animation"
     done
+    components_name=""
+    if grep -q '"components"' "$animation"; then
+        openscad --hardwarnings --export-format binstl -D 'export_part="components"' -o "$stage/components.stl" "$animation"
+        components_name="components-$(sha256sum "$stage/components.stl" | cut -d ' ' -f 1).stl"
+    fi
     openscad --hardwarnings -D 'export_part="metadata"' -o "$stage/rotors.echo" "$animation"
     body_name="body-$(sha256sum "$stage/body.stl" | cut -d ' ' -f 1).stl"
     rotor_name="rotor-$(sha256sum "$stage/rotor.stl" | cut -d ' ' -f 1).stl"
     {
-        printf '{"body":"%s","rotor":"%s","rotors":' "$body_name" "$rotor_name"
+        printf '{"body":"%s",' "$body_name"
+        if [ -n "$components_name" ]; then
+            printf '"components":"%s",' "$components_name"
+        fi
+        printf '"rotor":"%s","rotors":' "$rotor_name"
         sed 's/^ECHO: "//; s/"$//' "$stage/rotors.echo"
         printf '}\n'
     } > "$stage/model.rotors.json"
@@ -47,6 +56,9 @@ else
 fi
 if [ -f "$stage/model.rotors.json" ]; then
     mv "$stage/body.stl" "compiled/$body_name"
+    if [ -n "${components_name:-}" ]; then
+        mv "$stage/components.stl" "compiled/$components_name"
+    fi
     mv "$stage/rotor.stl" "compiled/$rotor_name"
     mv "$stage/model.rotors.json" compiled/
 else
@@ -60,5 +72,5 @@ fi
 
 # Preserve unrelated STLs while pruning old content-addressed animation meshes.
 find compiled -maxdepth 1 -regextype posix-extended -type f \
-    -regex 'compiled/(body|rotor)-[0-9a-f]{64}\.stl' \
-    ! -name "${body_name:-}" ! -name "${rotor_name:-}" -delete
+    -regex 'compiled/(body|components|rotor)-[0-9a-f]{64}\.stl' \
+    ! -name "${body_name:-}" ! -name "${components_name:-}" ! -name "${rotor_name:-}" -delete

@@ -6,7 +6,9 @@ export_part = "body";
 rotor_names = ["Left", "Rear left", "Rear right", "Right", "Front right", "Front left"];
 
 if (export_part == "body") {
-    fixed_assembly();
+    printed_airframe();
+} else if (export_part == "components") {
+    fixed_components();
 } else if (export_part == "rotor") {
     rotor();
 } else if (export_part == "metadata") {
