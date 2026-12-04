@@ -11,8 +11,8 @@ function near(actual, expected, tolerance, label) {
 
 const mass = JSON.parse(fs.readFileSync('compiled/model.mass.json', 'utf8'))
 
-check(Array.isArray(mass.components) && mass.components.length === 10,
-  `Expected 10 mass components, got ${mass.components?.length}`)
+check(Array.isArray(mass.components) && mass.components.length === 11,
+  `Expected 11 mass components, got ${mass.components?.length}`)
 near(mass.gravityMps2, 9.81, 1e-4, 'gravityMps2')
 
 // Check PETG-CF printed airframe calculation.
@@ -20,7 +20,7 @@ check(mass.airframe && typeof mass.airframe === 'object', 'Missing airframe prop
 near(mass.airframe.materialDensityGPerCm3, 1.29, 1e-4, 'airframe material density')
 near(mass.airframe.fillFraction, 0.5, 1e-4, 'airframe fill fraction')
 near(mass.airframe.effectiveDensityGPerCm3, 0.645, 1e-4, 'airframe effective density')
-check(mass.airframe.volumeCm3 > 120 && mass.airframe.volumeCm3 < 220,
+check(mass.airframe.volumeCm3 > 140 && mass.airframe.volumeCm3 < 260,
   `Unexpected airframe volume: ${mass.airframe.volumeCm3} cm^3`)
 near(mass.airframe.massG, mass.airframe.volumeCm3 * mass.airframe.effectiveDensityGPerCm3, 0.05,
   'airframe mass = volume * effective density')
