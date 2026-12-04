@@ -44,6 +44,16 @@ $1 == "vertex" {
         if (near(x, 16.6, 0.3)) sensor_right = 1
     }
 
+    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 26, 8]) and V-antenna tips.
+    if (near(y, 26, 5.7) && z >= 8 && z <= 13.6) {
+        if (near(x, -8, 0.3)) rx_left = 1
+        if (near(x, 8, 0.3)) rx_right = 1
+    }
+    if (near(y, 62.5, 1.5) && near(z, 17, 1.5)) {
+        if (near(x, -28, 1.5)) rx_ant_right = 1
+        if (near(x, 28, 1.5)) rx_ant_left = 1
+    }
+
     # Points on all four sides of the top rim establish the navigation puck on Level 3 (Z = 61..77 mm).
     puck_radius = sqrt(x * x + y * y)
     if (z >= 73.5 && z <= 77.2 && puck_radius >= 27 && puck_radius <= 30.5) {
@@ -102,6 +112,10 @@ END {
     }
     if (!sensor_left || !sensor_right) {
         print "Expected the MTF-01P optical flow & LiDAR sensor in the forward ventral bay"
+        failed = 1
+    }
+    if (!rx_left || !rx_right || !rx_ant_left || !rx_ant_right) {
+        print "Expected the FrSky R-XSR receiver and V-antennas at the rear (+Y)"
         failed = 1
     }
     if (!puck_left || !puck_right || !puck_front || !puck_rear) {
