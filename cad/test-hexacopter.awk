@@ -32,10 +32,10 @@ $1 == "vertex" {
         if (near(y, 30, 0.5) && near(x, 0, 19)) controller_rear = 1
     }
 
-    # Both fore/aft ends of the underslung 4S 3000 mAh battery pack (42 x 136 x 24 mm at [0, 0, 7]).
-    if (near(x, 0, 21.2) && z >= 9 && z <= 29) {
-        if (near(y, -68, 0.3)) pack_front = 1
-        if (near(y, 68, 0.3)) pack_rear = 1
+    # Both fore/aft ends of the underslung Tattu 4S 1800 mAh 75C battery pack (36 x 106 x 25 mm at [0, 0, 6]).
+    if (near(x, 0, 18.2) && z >= 8 && z <= 29) {
+        if (near(y, -53, 0.3)) pack_front = 1
+        if (near(y, 53, 0.3)) pack_rear = 1
     }
 
     # Continuous flat undercarriage at Z = 32 mm spanning the regular-hexagon hub flats (+/-57.16 mm)
@@ -149,7 +149,7 @@ END {
         failed = 1
     }
     if (!pack_front || !pack_rear) {
-        print "Expected the underslung 4S 3000 mAh battery pack beneath the belly"
+        print "Expected the underslung Tattu 4S 1800 mAh 75C battery pack beneath the belly"
         failed = 1
     }
     if (!sensor_front || !sensor_rear) {

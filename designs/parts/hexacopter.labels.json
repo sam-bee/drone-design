@@ -25,9 +25,9 @@
   },
   {
     "name": "Battery pack",
-    "detail": "4S 3000 mAh LiPo · 290 g",
-    "massG": 290,
-    "anchor": [21, -40, 19]
+    "detail": "Tattu 4S 1800 mAh 75C · 202 g",
+    "massG": 202,
+    "anchor": [18, -32, 18.5]
   },
   {
     "name": "Optical flow & LiDAR",

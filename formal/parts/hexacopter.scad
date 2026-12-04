@@ -32,7 +32,7 @@ propeller_base_z = motor_base_z + bell_height + 1;  // 56 mm
 propeller_pitch = 50.8;                             // Provisional 2 in geometric pitch
 foot_radius = 78;                                   // Integrated monocoque landing pad ring radius (clears underslung 4S pack)
 
-battery_pos = [0, 0, 7];                            // Underslung 4S 3000 mAh LiPo (136x42x24 mm, 7 mm ground clearance)
+battery_pos = [0, 0, 6];                            // Underslung Tattu 4S 1800 mAh 75C (106x36x25 mm, 6 mm ground clearance)
 sensor_pos = [-38.5, 0, belly_z];                   // Flush with flat Z = 32 mm hex underside, rotated 90 deg clear of battery FOV
 rx_pos = [0, 35, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
 vtx_pos = [0, 0, lower_deck_z];                     // Level 1 centre: Walksnail Ascent Lite VTX + rear 5.8 GHz antenna
@@ -111,7 +111,7 @@ module monocoque_core() {
 
         // Twin belly strap pass-through slots at Y = +/-22 mm for the underslung 4S battery straps.
         for (y = [-22.0, 22.0], side = [-1, 1])
-            translate([side * 22.5, y, belly_z + 1.5])
+            translate([side * 19.5, y, belly_z + 1.5])
                 cube([3.2, 11.0, 8.0], center = true);
 
         // Flush ventral cutout in the flat hexagonal undercarriage for the downward MTF-01P (rotated 90 deg).
@@ -167,7 +167,7 @@ module monocoque_core() {
 }
 
 // Smooth integrated landing leg descending from each arm underside (outside the regular hexagon)
-// down to a flat pad on Z = 0, framing the underslung 4S 3000 mAh battery.
+// down to a flat pad on Z = 0, framing the underslung Tattu 4S 1800 mAh battery.
 module monocoque_foot() {
     hull() {
         translate([foot_radius, 0, 0]) cylinder(h = 2, d = 12, $fn = 20);
