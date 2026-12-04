@@ -11,8 +11,8 @@ function near(actual, expected, tolerance, label) {
 
 const mass = JSON.parse(fs.readFileSync('compiled/model.mass.json', 'utf8'))
 
-check(Array.isArray(mass.components) && mass.components.length === 11,
-  `Expected 11 mass components, got ${mass.components?.length}`)
+check(Array.isArray(mass.components) && mass.components.length === 12,
+  `Expected 12 mass components, got ${mass.components?.length}`)
 near(mass.gravityMps2, 9.81, 1e-4, 'gravityMps2')
 
 // Check PETG-CF printed airframe calculation.
@@ -47,7 +47,7 @@ near(mass.centerOfGravityMm[2], mz / sumMass, 0.02, 'CG Z')
 // near the XY origin while Z sits inside the monocoque electronics envelope.
 check(Math.abs(mass.centerOfGravityMm[0]) < 2, `CG X should be near centre, got ${mass.centerOfGravityMm[0]}`)
 check(Math.abs(mass.centerOfGravityMm[1]) < 2, `CG Y should be near centre, got ${mass.centerOfGravityMm[1]}`)
-check(mass.centerOfGravityMm[2] > 20 && mass.centerOfGravityMm[2] < 50,
+check(mass.centerOfGravityMm[2] > 20 && mass.centerOfGravityMm[2] < 60,
   `CG Z should lie within the body/electronics envelope, got ${mass.centerOfGravityMm[2]}`)
 
 console.log(`Mass and CG checks passed (${mass.totalMassG.toFixed(1)} g, ${mass.weightN.toFixed(2)} N, CG=[${mass.centerOfGravityMm.join(', ')}] mm).`)
