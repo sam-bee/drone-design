@@ -11,8 +11,8 @@ function near(actual, expected, tolerance, label) {
 
 const mass = JSON.parse(fs.readFileSync('compiled/model.mass.json', 'utf8'))
 
-check(Array.isArray(mass.components) && mass.components.length === 8,
-  `Expected 8 mass components, got ${mass.components?.length}`)
+check(Array.isArray(mass.components) && mass.components.length === 10,
+  `Expected 10 mass components, got ${mass.components?.length}`)
 near(mass.gravityMps2, 9.81, 1e-4, 'gravityMps2')
 
 // Check PETG-CF printed airframe calculation.

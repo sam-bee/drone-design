@@ -2,6 +2,7 @@ use <battery.scad>
 use <cuav.scad>
 use <mtf01p.scad>
 use <rxsr.scad>
+use <walksnail_ascent.scad>
 
 $fn = 36;
 
@@ -18,9 +19,10 @@ bell_height = 17;
 // Provisional monocoque airframe, propeller pitch, and vertical component stack (mm).
 // Structural details, shell thickness, and exact layout will be refined as James's design matures.
 body_waist_radius = 52;                             // Central monocoque waist outer radius
-lower_deck_z = 8;                                   // Level 1: battery bay deck top
-mid_deck_z = 37;                                    // Level 2: flight controller deck top
-upper_deck_z = 61;                                  // Level 3: navigation puck crown top
+lower_deck_z = 8;                                   // Level 1: battery, ventral MTF-01P & rear R-XSR deck top
+vtx_deck_z = 34;                                    // Level 2: Walksnail Ascent Lite VTX deck top
+fc_deck_z = 44;                                     // Level 3: flight controller deck top
+upper_deck_z = 68;                                  // Level 4: navigation puck crown top
 arm_pod_diameter = 22;                              // Clears 12x12 mm M2 bolt pattern and 20.8 mm bell
 arm_pod_thickness = 6;
 motor_base_z = 32;
@@ -31,31 +33,33 @@ foot_radius = 58;                                   // Integrated monocoque land
 battery_pos = [0, 0, lower_deck_z];
 sensor_pos = [0, -26, 5];                           // Level 1 ventral bay: MTF-01P optical face flush at Z = 5 mm
 rx_pos = [0, 26, lower_deck_z];                     // Level 1 rear deck: FrSky R-XSR with V-antennas exiting +Y
-fc_pos = [0, 0, mid_deck_z];
+vtx_pos = [0, 0, vtx_deck_z];                       // Level 2 centre: Walksnail Ascent Lite VTX + rear 5.8 GHz antenna
+camera_pos = [0, -49, 36];                          // Front nose mount (-Y): Walksnail Ascent Lite 14x12x15 mm camera
+fc_pos = [0, 0, fc_deck_z];
 puck_pos = [0, 0, upper_deck_z];
 
 // The animation entry point sets this while reusing the same geometry and dimensions.
 animation_export = false;
 
-// Sculpted single-piece monocoque central shell with three vertical component levels
-// (lower battery bay, middle flight-controller deck, upper GNSS crown) and wide arched
-// side bays so internal electronics remain visible in the single-colour viewer.
+// Sculpted single-piece monocoque central shell with four vertical component levels
+// (Level 1 battery/MTF-01P/R-XSR, Level 2 VTX, Level 3 FC, Level 4 GNSS crown) and wide
+// arched side bays so internal electronics remain visible and cooled.
 module monocoque_core() {
     difference() {
         // Continuous revolved outer fuselage envelope with smooth belly-to-crown curvature.
         rotate_extrude($fn = 48)
             polygon([
                 [0, 5], [43, 5], [47, 8], [50, 15], [body_waist_radius, 24],
-                [51, 33], [49, 43], [46, 51], [40, 57], [32, upper_deck_z],
+                [51, 35], [49, 48], [46, 58], [40, 64], [32, upper_deck_z],
                 [0, upper_deck_z]
             ]);
 
-        // Hollow internal electronics bay spanning Levels 1 and 2 (clears battery, sensor & FC).
+        // Hollow internal electronics bay spanning Levels 1-3 (clears battery, sensor, VTX & FC).
         translate([0, 0, lower_deck_z])
             rotate_extrude($fn = 48)
                 polygon([
-                    [0, 0], [42.5, 0], [43.5, 6], [44, 18], [43, 34],
-                    [41, 44], [32, 49.5], [0, 49.5]
+                    [0, 0], [42.5, 0], [43.5, 6], [44, 22], [43, 41],
+                    [41, 51], [32, 56.5], [0, 56.5]
                 ]);
 
         // Six wide arched side openings between the arm-root structural ribs.
@@ -65,8 +69,8 @@ module monocoque_core() {
                     hull() {
                         translate([0, -10, 15]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
                         translate([0,  10, 15]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
-                        translate([0,  -8, 46]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
-                        translate([0,   8, 46]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                        translate([0,  -8, 53]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
+                        translate([0,   8, 53]) rotate([0, 90, 0]) cylinder(h = 30, d = 12, center = true, $fn = 20);
                     }
 
         // Shallow underside channel so the battery retaining strap clears the belly cleanly.
@@ -78,8 +82,31 @@ module monocoque_core() {
             cube([34.0, 21.6, 4.0], center = true);
     }
 
-    // Middle flight-controller deck (Level 2) tied seamlessly into the six monocoque shell ribs.
-    translate([0, 0, mid_deck_z - 3]) {
+    // Level 2 VTX deck (30.5 x 30.5 mm Walksnail Ascent Lite) tied into all six ribs,
+    // with a forward tab supporting the four MTF-01P ventral mounting bosses.
+    translate([0, 0, vtx_deck_z - 2.5]) {
+        hull()
+            for (x = [-14, 14], y = [-14, 14])
+                translate([x, y, 0]) cylinder(h = 2.5, d = 6, $fn = 16);
+        hull()
+            for (x = [-12.15, 12.15], y = [-6.0, 10.0])
+                translate([sensor_pos[0] + x, sensor_pos[1] + y, 0]) cylinder(h = 2.5, d = 6, $fn = 16);
+        for (i = [0 : arm_count - 1])
+            rotate([0, 0, i * 360 / arm_count])
+                hull() {
+                    translate([14, 0, 0]) cylinder(h = 2.5, d = 8, $fn = 16);
+                    translate([45, 0, 0]) cylinder(h = 2.5, d = 8, $fn = 16);
+                }
+    }
+
+    // Four vertical mounting bosses (24.3 x 12 mm spacing) suspending the MTF-01P
+    // from the underside of the Level 2 deck down into the ventral bay.
+    for (x = [-12.15, 12.15], y = [-6.0, 6.0])
+        translate([sensor_pos[0] + x, sensor_pos[1] + y, sensor_pos[2] + 16.8])
+            cylinder(h = (vtx_deck_z - 2.5) - (sensor_pos[2] + 16.8) + 0.5, d = 4.5, $fn = 16);
+
+    // Level 3 flight-controller deck tied seamlessly into the six monocoque shell ribs.
+    translate([0, 0, fc_deck_z - 3]) {
         hull()
             for (x = [-17, 17], y = [-26, 26])
                 translate([x, y, 0]) cylinder(h = 3, d = 8, $fn = 20);
@@ -91,15 +118,15 @@ module monocoque_core() {
                 }
     }
 
-    // Four vertical mounting bosses (24.3 x 12 mm spacing) suspending the MTF-01P
-    // from a front shelf on the Level 2 deck down into the ventral bay.
-    translate([0, 0, mid_deck_z - 3])
-        hull()
-            for (x = [-12.15, 12.15], y = [-6.0, 6.0])
-                translate([sensor_pos[0] + x, sensor_pos[1] + y, 0]) cylinder(h = 3, d = 6, $fn = 16);
-    for (x = [-12.15, 12.15], y = [-6.0, 6.0])
-        translate([sensor_pos[0] + x, sensor_pos[1] + y, sensor_pos[2] + 16.8])
-            cylinder(h = (mid_deck_z - 3) - (sensor_pos[2] + 16.8) + 0.5, d = 4.5, $fn = 16);
+    // Twin sculpted monocoque nose cheeks cradling the Walksnail Ascent Lite micro camera.
+    for (side = [-1, 1]) {
+        hull() {
+            translate([side * 19, -45.5, camera_pos[2] - 4]) sphere(d = 5.0, $fn = 14);
+            translate([side * 19, -45.5, camera_pos[2] + 4]) sphere(d = 5.0, $fn = 14);
+            translate([side * 8.2, camera_pos[1] - 4.0, camera_pos[2] - 3.5]) sphere(d = 3.2, $fn = 14);
+            translate([side * 8.2, camera_pos[1] - 4.0, camera_pos[2] + 3.5]) sphere(d = 3.2, $fn = 14);
+        }
+    }
 }
 
 // Smooth integrated landing leg descending from each arm-root waist down to a flat pad on Z = 0.
@@ -253,6 +280,8 @@ module fixed_assembly() {
     translate(battery_pos) battery_pack();
     translate(sensor_pos) optical_flow_lidar();
     translate(rx_pos) rc_receiver();
+    translate(vtx_pos) walksnail_vtx();
+    translate(camera_pos) walksnail_camera();
     translate(fc_pos) flight_controller();
     translate(puck_pos) navigation_puck();
 
