@@ -30,7 +30,25 @@ std::string serialize_snapshot(const SimSnapshot& snap) {
         {"timeSec", snap.time_sec},
         {"gpu", snap.gpu_name},
         {"rpms", snap.rpms},
+        {"commandedRpms", snap.commanded_rpms},
         {"anglesRad", snap.angles_rad},
+        {"pose", {
+            {"positionMm", snap.pos_origin_mm},
+            {"cgWorldMm", snap.pos_cg_mm},
+            {"quaternion", {
+                {"w", snap.quat[0]},
+                {"x", snap.quat[1]},
+                {"y", snap.quat[2]},
+                {"z", snap.quat[3]},
+            }},
+        }},
+        {"velocityMps", snap.vel_cg_mps},
+        {"angularVelocityRadS", snap.omega_body_rad_s},
+        {"forces", {
+            {"thrustN", snap.thrust_total_n},
+            {"groundReactionN", snap.ground_reaction_n},
+            {"inContact", snap.in_ground_contact},
+        }},
     };
     if (snap.mass.loaded) {
         msg["mass"] = {
@@ -38,6 +56,11 @@ std::string serialize_snapshot(const SimSnapshot& snap) {
             {"gravityMps2", snap.mass.gravity_mps2},
             {"weightN", snap.mass.weight_n},
             {"centerOfGravityMm", snap.mass.cg_mm},
+            {"inertiaTensorKgM2", {
+                {snap.mass.inertia_kg_m2[0], snap.mass.inertia_kg_m2[1], snap.mass.inertia_kg_m2[2]},
+                {snap.mass.inertia_kg_m2[3], snap.mass.inertia_kg_m2[4], snap.mass.inertia_kg_m2[5]},
+                {snap.mass.inertia_kg_m2[6], snap.mass.inertia_kg_m2[7], snap.mass.inertia_kg_m2[8]},
+            }},
         };
     }
     return msg.dump();
@@ -59,6 +82,8 @@ void handle_command(SharedState& state, const std::string& payload) {
         state.set_playing(true);
     } else if (type == "pause") {
         state.set_playing(false);
+    } else if (type == "reset") {
+        state.request_reset();
     } else if (type == "set_rpm") {
         if (msg.contains("index") && msg["index"].is_number_integer() &&
             msg.contains("rpm") && msg["rpm"].is_number()) {

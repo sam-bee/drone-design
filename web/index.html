@@ -56,9 +56,12 @@
         <div class="rotor-animation-header">
           <div>
             <h2 id="rotor-animation-heading">Rotor animation</h2>
-            <p>Directions viewed from above. Driven by the CUDA simulator. <span id="sim-status" role="status">Connecting to simulator…</span></p>
+            <p>Directions viewed from above. Driven by the CUDA 6-DOF simulator. <span id="sim-status" role="status">Connecting to simulator…</span></p>
           </div>
-          <button id="rotor-play" type="button" disabled>Play rotors</button>
+          <div class="rotor-animation-actions">
+            <button id="rotor-reset" type="button" disabled>Reset</button>
+            <button id="rotor-play" type="button" disabled>Play rotors</button>
+          </div>
         </div>
         <div id="rotor-speeds" class="rotor-speeds"></div>
       </section>

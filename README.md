@@ -18,7 +18,7 @@ Use **Dark mode** in the header to switch themes. The viewer follows your device
 
 Use the **Labels** panel beside the viewport to show or hide overlays on the model. **Component names** shows callouts anchored to individual components (with their masses where known). **Weight** shows the assembled drone’s centre of gravity and a downward weight vector labelled in newtons. Both overlays start off. [See the labeled view](docs/viewer/component-labels.png).
 
-Select **Play rotors** to start the preview. Each rotor starts at 30 RPM so you can follow a blade by eye. Try setting the front-left rotor to 0 RPM and the front-right one to 60 RPM while the others turn. **Pause rotors** holds their current positions. The [hexacopter design note](designs/parts/hexacopter.md#rotor-directions) identifies the spin direction at each arm.
+Select **Play rotors** to start the simulation. Each rotor starts at 30 RPM so you can follow a blade by eye while the aircraft rests on the ground. Raise the rotors above hover (~17,130 RPM) to watch the 6-DOF rigid-body response, **Pause rotors** to hold the state, or **Reset** to return to the resting pose. The [hexacopter design note](designs/parts/hexacopter.md#rotor-directions) identifies the spin direction at each arm.
 
 To use a different port, run `make .env`, edit `DRONE_DESIGN_WEB_PORT` in `.env`, then run `make up` and open the viewer on that port. If you change the viewer code or pull an update to it, run `make rebuild` and reload the page.
 
@@ -36,14 +36,14 @@ An optional `designs/parts/<design>.labels.json` file supplies the viewer's call
 
 For a design with a `formal/parts/<design>.animation.scad` file, the same command also exports a fixed body, a reusable rotor mesh and a placement manifest. The manifest supplies each rotor’s name, shaft centre in millimetres, starting angle about +Z, spin direction viewed from above and blade mirroring. Designs that supply only the complete STL open in the static viewer.
 
-For a design with a `formal/parts/<design>.mass.scad` file, `make design` also computes component centroids, 3D-printed airframe volume and mass, total weight in newtons, and the assembled centre of gravity into `compiled/model.mass.json`. Both the viewer (**Weight** overlay) and the `sim` container load this file when present.
+For a design with a `formal/parts/<design>.mass.scad` file, `make design` also computes component centroids, 3D-printed airframe volume and mass, total weight in newtons, the assembled centre of gravity, the 3×3 inertia tensor about the CG, and ground contact points into `compiled/model.mass.json`. Both the viewer (**Weight** overlay) and the `sim` container load this file when present.
 
 ## Containers
 
 | Service | What it does |
 | --- | --- |
 | `web` | Nginx serves the STL, the TypeScript viewer, and proxies `/ws` to `sim`. Three.js draws the model in the browser. |
-| `sim` | C++/CUDA back-end running on the configured GPU. Steps rotor kinematics on-device, streams state over WebSockets, and includes Nsight Compute (`ncu`) and Nsight Systems (`nsys`) writing profiles to `benchmarks/`. |
+| `sim` | C++/CUDA back-end running on the configured GPU. Steps 6-DOF rigid-body dynamics, rotor thrust/torque and ground contact on-device, streams state over WebSockets, and includes Nsight Compute (`ncu`) and Nsight Systems (`nsys`) writing profiles to `benchmarks/`. |
 | `cad` | Runs OpenSCAD on Debian to export the mesh. It also runs the geometry check used by `make test`. |
 | `dev-tools` | Provides an Alpine shell with Playwright CLI and Chromium for inspecting the viewer, plus the Makefile and Compose checks used in CI. |
 

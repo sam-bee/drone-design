@@ -42,6 +42,7 @@ camera_pos = [0, -57, 41];                          // Front flat hex face (-Y):
 sbc_pos = [0, 0, sbc_deck_z];                       // Level 2 centre: Radxa ROCK 5C (85x56 mm, RJ45/USB-A facing +Y)
 fc_pos = [0, 0, fc_deck_z];
 puck_pos = [0, 0, upper_deck_z];
+puck_height = 16;
 
 // The animation entry point sets this while reusing the same geometry and dimensions.
 animation_export = false;

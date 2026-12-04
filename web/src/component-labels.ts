@@ -1,4 +1,4 @@
-import { PerspectiveCamera, Vector3 } from 'three'
+import { Object3D, PerspectiveCamera, Vector3 } from 'three'
 
 type ComponentLabel = { name: string; detail: string; anchor: [number, number, number] }
 
@@ -43,6 +43,7 @@ function createCallout(label: ComponentLabel, layer: HTMLElement, lines: SVGSVGE
 
 export async function setupComponentLabels(
   camera: PerspectiveCamera,
+  model: Object3D,
   layer: HTMLElement,
   checkbox: HTMLInputElement,
   option: HTMLElement,
@@ -60,7 +61,7 @@ export async function setupComponentLabels(
     const compact = width < 640
 
     const visible = callouts.filter(({ anchor, point, card, leader }) => {
-      point.copy(anchor).project(camera)
+      point.copy(anchor).applyMatrix4(model.matrixWorld).project(camera)
       const inView = Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1
       card.hidden = !inView
       leader.style.display = inView ? '' : 'none'

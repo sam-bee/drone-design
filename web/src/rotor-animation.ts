@@ -7,9 +7,22 @@ type RotorDefinition = {
   angleDeg: number
   direction: 'CW' | 'CCW'
   mirrorY?: boolean
+  thrustCoeffNPerRadS2: number
+  torqueCoeffNmPerRadS2: number
 }
 
 type RotorManifest = { body: string; components?: string; rotor: string; rotors: RotorDefinition[] }
+
+type SimPose = {
+  positionMm: [number, number, number]
+  quaternion: { w: number; x: number; y: number; z: number }
+}
+
+type SimForces = {
+  thrustN: number
+  groundReactionN: number
+  inContact: boolean
+}
 
 type SimStateMessage = {
   type: 'state'
@@ -17,7 +30,10 @@ type SimStateMessage = {
   timeSec: number
   gpu: string
   rpms: number[]
+  commandedRpms: number[]
   anglesRad: number[]
+  pose: SimPose
+  forces: SimForces
 }
 
 function isManifest(value: unknown): value is RotorManifest {
@@ -33,7 +49,27 @@ function isManifest(value: unknown): value is RotorManifest {
     typeof rotor.name === 'string' && rotor.name.trim().length > 0 &&
     Array.isArray(rotor.pivot) && rotor.pivot.length === 3 && rotor.pivot.every(Number.isFinite) &&
     Number.isFinite(rotor.angleDeg) && (rotor.direction === 'CW' || rotor.direction === 'CCW') &&
-    (rotor.mirrorY === undefined || typeof rotor.mirrorY === 'boolean'))
+    (rotor.mirrorY === undefined || typeof rotor.mirrorY === 'boolean') &&
+    typeof rotor.thrustCoeffNPerRadS2 === 'number' && Number.isFinite(rotor.thrustCoeffNPerRadS2) && rotor.thrustCoeffNPerRadS2 >= 0 &&
+    typeof rotor.torqueCoeffNmPerRadS2 === 'number' && Number.isFinite(rotor.torqueCoeffNmPerRadS2) && rotor.torqueCoeffNmPerRadS2 >= 0)
+}
+
+function isSimPose(value: unknown): value is SimPose {
+  if (typeof value !== 'object' || value === null || !('positionMm' in value) || !('quaternion' in value)) return false
+  if (!Array.isArray(value.positionMm) || value.positionMm.length !== 3 || !value.positionMm.every(Number.isFinite)) return false
+  const q = value.quaternion
+  return typeof q === 'object' && q !== null &&
+    'w' in q && typeof q.w === 'number' && Number.isFinite(q.w) &&
+    'x' in q && typeof q.x === 'number' && Number.isFinite(q.x) &&
+    'y' in q && typeof q.y === 'number' && Number.isFinite(q.y) &&
+    'z' in q && typeof q.z === 'number' && Number.isFinite(q.z)
+}
+
+function isSimForces(value: unknown): value is SimForces {
+  return typeof value === 'object' && value !== null &&
+    'thrustN' in value && typeof value.thrustN === 'number' && Number.isFinite(value.thrustN) &&
+    'groundReactionN' in value && typeof value.groundReactionN === 'number' && Number.isFinite(value.groundReactionN) &&
+    'inContact' in value && typeof value.inContact === 'boolean'
 }
 
 function isSimState(value: unknown): value is SimStateMessage {
@@ -43,7 +79,10 @@ function isSimState(value: unknown): value is SimStateMessage {
     'timeSec' in value && typeof value.timeSec === 'number' &&
     'gpu' in value && typeof value.gpu === 'string' &&
     'rpms' in value && Array.isArray(value.rpms) && value.rpms.every(Number.isFinite) &&
-    'anglesRad' in value && Array.isArray(value.anglesRad) && value.anglesRad.every(Number.isFinite)
+    'commandedRpms' in value && Array.isArray(value.commandedRpms) && value.commandedRpms.every(Number.isFinite) &&
+    'anglesRad' in value && Array.isArray(value.anglesRad) && value.anglesRad.every(Number.isFinite) &&
+    'pose' in value && isSimPose(value.pose) &&
+    'forces' in value && isSimForces(value.forces)
 }
 
 export async function loadRotorAnimation(
@@ -89,6 +128,7 @@ export function setupRotorAnimation(
   const panel = document.getElementById('rotor-animation')!
   const list = document.getElementById('rotor-speeds')!
   const button = document.getElementById('rotor-play') as HTMLButtonElement
+  const resetButton = document.getElementById('rotor-reset') as HTMLButtonElement
   const status = document.getElementById('sim-status')!
 
   let playing = false
@@ -105,16 +145,31 @@ export function setupRotorAnimation(
   function applyState(state: SimStateMessage) {
     playing = state.playing
     button.textContent = playing ? 'Pause rotors' : 'Play rotors'
-    status.textContent = state.gpu ? `Connected · ${state.gpu}` : 'Connected'
+
+    animation.group.position.set(...state.pose.positionMm)
+    animation.group.quaternion.set(
+      state.pose.quaternion.x,
+      state.pose.quaternion.y,
+      state.pose.quaternion.z,
+      state.pose.quaternion.w,
+    )
+    animation.group.updateMatrixWorld(true)
+
+    const parts = [
+      state.gpu ? `Connected · ${state.gpu}` : 'Connected',
+      `z ${(state.pose.positionMm[2] / 1000).toFixed(2)} m`,
+      `T ${state.forces.thrustN.toFixed(2)} N`,
+    ]
+    status.textContent = parts.join(' · ')
 
     for (let i = 0; i < animation.rotors.length; i++) {
       if (i < state.anglesRad.length) {
         animation.rotors[i].pivot.rotation.z = state.anglesRad[i]
       }
-      if (i < state.rpms.length) {
-        animation.rotors[i].rpm = state.rpms[i]
+      if (i < state.commandedRpms.length) {
+        animation.rotors[i].rpm = state.commandedRpms[i]
         if (document.activeElement !== inputs[i]) {
-          inputs[i].value = String(state.rpms[i])
+          inputs[i].value = String(state.commandedRpms[i])
         }
       }
     }
@@ -129,6 +184,7 @@ export function setupRotorAnimation(
 
     ws.addEventListener('open', () => {
       button.disabled = false
+      resetButton.disabled = false
       status.textContent = 'Connected'
     })
 
@@ -146,6 +202,7 @@ export function setupRotorAnimation(
       if (socket !== ws) return
       socket = undefined
       button.disabled = true
+      resetButton.disabled = true
       status.textContent = 'Simulator offline'
       reconnectTimer = window.setTimeout(connect, 1000)
     })
@@ -188,6 +245,9 @@ export function setupRotorAnimation(
 
   button.onclick = () => {
     send({ type: playing ? 'pause' : 'play' })
+  }
+  resetButton.onclick = () => {
+    send({ type: 'reset' })
   }
 
   window.addEventListener('beforeunload', () => {

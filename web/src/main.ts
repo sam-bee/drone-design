@@ -73,6 +73,7 @@ async function start() {
   const [updateComponentLabels, weightOverlay] = await Promise.all([
     setupComponentLabels(
       camera,
+      model,
       element('component-labels'),
       element<HTMLInputElement>('label-components'),
       element('label-components-option'),
@@ -81,6 +82,7 @@ async function start() {
     setupWeightOverlay(
       scene,
       camera,
+      model,
       radius,
       stage.parentElement!,
       element('weight-label'),
@@ -91,6 +93,7 @@ async function start() {
     ),
   ])
   render = () => {
+    weightOverlay.sync()
     renderer.render(scene, camera)
     updateComponentLabels()
     weightOverlay.update()
@@ -178,7 +181,7 @@ async function start() {
     render()
   }
 
-  if (animation) setupRotorAnimation(animation, () => renderer.render(scene, camera))
+  if (animation) setupRotorAnimation(animation, () => render())
 
   element('viewport-message').hidden = true
 }

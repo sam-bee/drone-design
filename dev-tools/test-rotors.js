@@ -8,6 +8,7 @@ async page => {
     'The hexacopter rotor directions do not match the chosen layout');
 
   const degToRad = deg => deg * Math.PI / 180;
+  const initialAngles = manifest.rotors.map(rotor => degToRad(rotor.angleDeg));
   const commands = [];
   let wsRoute;
   const waiters = [];
@@ -16,8 +17,11 @@ async page => {
     playing: false,
     timeSec: 0,
     gpu: 'Test GPU',
-    rpms: manifest.rotors.map(() => 30),
-    anglesRad: manifest.rotors.map(rotor => degToRad(rotor.angleDeg)),
+    rpms: manifest.rotors.map(() => 0),
+    commandedRpms: manifest.rotors.map(() => 30),
+    anglesRad: [...initialAngles],
+    pose: { positionMm: [0, 0, 0], quaternion: { w: 1, x: 0, y: 0, z: 0 } },
+    forces: { thrustN: 0, groundReactionN: 0, inContact: false },
   };
 
   const pushState = () => wsRoute.send(JSON.stringify(state));
@@ -56,7 +60,14 @@ async page => {
         state.playing = false;
         pushState();
       } else if (msg.type === 'set_rpm') {
-        state.rpms[msg.index] = msg.rpm;
+        state.commandedRpms[msg.index] = msg.rpm;
+        pushState();
+      } else if (msg.type === 'reset') {
+        state.timeSec = 0;
+        state.rpms = manifest.rotors.map(() => 0);
+        state.anglesRad = [...initialAngles];
+        state.pose = { positionMm: [0, 0, 0], quaternion: { w: 1, x: 0, y: 0, z: 0 } };
+        state.forces = { thrustN: 0, groundReactionN: 0, inContact: false };
         pushState();
       }
       notifyWaiters();
@@ -69,6 +80,7 @@ async page => {
   const canvas = page.locator('#stage canvas');
   const play = page.getByRole('button', { name: 'Play rotors' });
   const pause = page.getByRole('button', { name: 'Pause rotors' });
+  const reset = page.getByRole('button', { name: 'Reset' });
   const status = page.locator('#sim-status');
   const image = () => canvas.screenshot();
 
@@ -80,7 +92,7 @@ async page => {
   }
   await page.getByRole('spinbutton', { name: `${manifest.rotors[1].name} speed in RPM`, exact: true }).fill('7.5');
   await page.getByRole('spinbutton', { name: `${manifest.rotors[4].name} speed in RPM`, exact: true }).fill('20');
-  await waitForState(() => state.rpms[1] === 7.5 && state.rpms[4] === 20, 'RPM edits were not forwarded over WebSocket');
+  await waitForState(() => state.commandedRpms[1] === 7.5 && state.commandedRpms[4] === 20, 'RPM edits were not forwarded over WebSocket');
 
   const initial = await image();
   await play.click();
@@ -89,6 +101,7 @@ async page => {
 
   // Deliver a simulator snapshot matching 0.5 s at 7.5 RPM CW (-22.5°) and 20 RPM CCW (+60°).
   state.timeSec = 0.5;
+  state.rpms = [...state.commandedRpms];
   state.anglesRad[1] = degToRad(manifest.rotors[1].angleDeg - 22.5);
   state.anglesRad[4] = degToRad(manifest.rotors[4].angleDeg + 60);
   pushState();
@@ -100,6 +113,25 @@ async page => {
   await play.waitFor({ state: 'visible' });
   check(commands.some(cmd => cmd.type === 'pause'), 'Clicking Pause did not send pause command');
   check(animated.equals(await image()), 'The viewport changed while paused');
+
+  // Verify 6-DOF rigid-body pose updates move the model and Reset restores both resting pose
+  // and initial rotor angles (matching CudaPhysicsEngine::reset()).
+  state.pose = {
+    positionMm: [0, 0, 45],
+    quaternion: { w: Math.cos(0.15), x: Math.sin(0.15), y: 0, z: 0 },
+  };
+  state.forces = { thrustN: 4.5, groundReactionN: 0, inContact: false };
+  pushState();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const lifted = await image();
+  check(!animated.equals(lifted), 'Rigid-body pose update did not move the 3D model');
+  check((await status.textContent()).includes('4.50 N'), 'Expected thrust readout in simulator status');
+
+  await reset.click();
+  await waitForState(() => commands.some(cmd => cmd.type === 'reset'), 'Clicking Reset did not send reset command');
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  check(initial.equals(await image()), 'Reset did not restore resting pose and initial rotor angles');
+  check((await status.textContent()).includes('0.00 N'), 'Expected Reset to zero the thrust readout');
 
   // Reload with the expected positions baked into the manifest and verify the rendered pixels match.
   // Keep /ws silent during this reload so a live simulator cannot overwrite the manifest angles.
@@ -130,6 +162,19 @@ async page => {
     return count;
   }, [animated.toString('base64'), expectedImage.toString('base64')]);
   check(differentPixels < 100, `Rendered rotor positions did not match WebSocket angles (${differentPixels} pixels differ)`);
+
+  // Legacy rotor manifests missing aerodynamic coefficients are rejected cleanly (static fallback).
+  const legacy = structuredClone(manifest);
+  for (const rotor of legacy.rotors) {
+    delete rotor.thrustCoeffNPerRadS2;
+    delete rotor.torqueCoeffNmPerRadS2;
+  }
+  await page.unroute('**/compiled/model.rotors.json');
+  await page.route('**/compiled/model.rotors.json', route => route.fulfill({ json: legacy }));
+  await page.reload();
+  await page.getByRole('button', { name: 'Default angle' }).waitFor({ state: 'visible' });
+  await page.waitForFunction(() => !document.querySelector('#frame').disabled);
+  check(await panel.isHidden(), 'Animation controls appeared for a legacy rotor manifest without thrust/torque coefficients');
 
   // A design with only a complete STL remains viewable without animation controls.
   await page.unroute('**/compiled/model.rotors.json');

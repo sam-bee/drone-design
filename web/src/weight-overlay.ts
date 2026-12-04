@@ -29,6 +29,7 @@ async function loadMassProperties(): Promise<MassProperties | undefined> {
 export async function setupWeightOverlay(
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
+  model: THREE.Object3D,
   radius: number,
   viewport: HTMLElement,
   callout: HTMLElement,
@@ -49,15 +50,26 @@ export async function setupWeightOverlay(
   group.renderOrder = 10
   scene.add(group)
 
+  const localCg = new THREE.Vector3()
+  const worldCg = new THREE.Vector3()
   const labelAnchor = new THREE.Vector3()
   const projected = new THREE.Vector3()
+  let arrowLabelOffsetZ = 0
   let ready = false
+
+  function sync() {
+    if (!ready) return
+    worldCg.copy(localCg).applyMatrix4(model.matrixWorld)
+    group.position.copy(worldCg)
+  }
 
   function update() {
     if (!ready || !checkbox.checked) {
       callout.hidden = true
       return
     }
+    sync()
+    labelAnchor.set(worldCg.x, worldCg.y, worldCg.z + arrowLabelOffsetZ)
     projected.copy(labelAnchor).project(camera)
     const inView = Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && Math.abs(projected.z) <= 1
     callout.hidden = !inView
@@ -78,8 +90,8 @@ export async function setupWeightOverlay(
 
   const mass = await loadMassProperties()
   if (mass) {
-    const cg = new THREE.Vector3(...mass.centerOfGravityMm)
-    const arrowLength = Math.max(cg.z + 24, radius * 0.42)
+    localCg.set(...mass.centerOfGravityMm)
+    const arrowLength = Math.max(localCg.z + 24, radius * 0.42)
     const headLength = arrowLength * 0.24
     const shaftLength = arrowLength - headLength
     const headRadius = Math.max(3.5, radius * 0.024)
@@ -87,22 +99,21 @@ export async function setupWeightOverlay(
     const cgRadius = headRadius * 0.9
 
     const cgMarker = new THREE.Mesh(new THREE.SphereGeometry(cgRadius, 20, 16), material)
-    cgMarker.position.copy(cg)
     cgMarker.renderOrder = 10
 
     const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftRadius, shaftRadius, shaftLength, 20), material)
     shaft.rotation.x = Math.PI / 2
-    shaft.position.set(cg.x, cg.y, cg.z - shaftLength / 2)
+    shaft.position.set(0, 0, -shaftLength / 2)
     shaft.renderOrder = 10
 
     // Cone apex points along +Y by default; rotating -90 deg around X points it along -Z.
     const head = new THREE.Mesh(new THREE.ConeGeometry(headRadius, headLength, 24), material)
     head.rotation.x = -Math.PI / 2
-    head.position.set(cg.x, cg.y, cg.z - shaftLength - headLength / 2)
+    head.position.set(0, 0, -shaftLength - headLength / 2)
     head.renderOrder = 10
 
     group.add(cgMarker, shaft, head)
-    labelAnchor.set(cg.x, cg.y, cg.z - arrowLength + headLength * 0.5)
+    arrowLabelOffsetZ = -arrowLength + headLength * 0.5
 
     const value = document.createElement('strong')
     value.textContent = `${mass.weightN.toFixed(2)} N`
@@ -110,6 +121,7 @@ export async function setupWeightOverlay(
     callout.replaceChildren(value, detail)
 
     ready = true
+    sync()
     option.hidden = false
     onAvailable()
   }
@@ -119,5 +131,5 @@ export async function setupWeightOverlay(
     render()
   })
 
-  return { update, setDarkTheme }
+  return { sync, update, setDarkTheme }
 }

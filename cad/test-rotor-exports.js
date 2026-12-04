@@ -67,6 +67,14 @@ for (const [index, [name, angle, direction]] of expected.entries()) {
   check(entry.mirrorY === (direction === 'CW'), `Unexpected blade orientation at ${name}`)
   check(entry.pivot.every((value, axis) => Math.abs(value - pivot[axis]) < 0.01),
     `Unexpected pivot at ${name}`)
+  const expectedKt = 0.10 * 1.225 * (0.1016 ** 4) / ((2 * Math.PI) ** 2)
+  const expectedKq = 0.045 * 1.225 * (0.1016 ** 5) / ((2 * Math.PI) ** 3)
+  check(Number.isFinite(entry.thrustCoeffNPerRadS2) &&
+    Math.abs(entry.thrustCoeffNPerRadS2 - expectedKt) / expectedKt < 1e-3,
+    `Unexpected thrust coefficient at ${name}: ${entry.thrustCoeffNPerRadS2}`)
+  check(Number.isFinite(entry.torqueCoeffNmPerRadS2) &&
+    Math.abs(entry.torqueCoeffNmPerRadS2 - expectedKq) / expectedKq < 1e-3,
+    `Unexpected torque coefficient at ${name}: ${entry.torqueCoeffNmPerRadS2}`)
 
   const transform = ([x, y, z], opposite = false) => {
     const sign = opposite ? -1 : 1
