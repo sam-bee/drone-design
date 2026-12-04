@@ -2,7 +2,7 @@
 
 This project is a workbench for designing a multirotor drone. The current model is a hexacopter with six independently animated rotors, based on the six EMAX RS1606-3300KV motors on hand. See the [motor inventory](docs/hardware/motors.md). The [flight physics requirements](docs/simulator/requirements.md) describe the planned simulator.
 
-![Hexacopter in the design workbench with callouts for the flight controller, navigation puck, battery pack, and a motor](docs/viewer/component-labels.png)
+![Monocoque hexacopter in the design workbench with component callouts, centre-of-gravity weight vector, and rotor animation controls](docs/viewer/component-labels.png)
 
 ## Run the workbench
 
