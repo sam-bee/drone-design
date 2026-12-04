@@ -24,22 +24,29 @@ $1 == "vertex" {
     if (vertices == 0 || z < min_z) min_z = z
     vertices++
 
-    # Look for the four exterior edges of the flight controller on Level 3 (Z = 69.5..83.5 mm).
-    if (z >= 79.5 && z <= 83.7) {
+    # Look for the four exterior edges of the flight controller on Level 3 (Z = 74.5..88.5 mm).
+    if (z >= 84.5 && z <= 88.7) {
         if (near(x, -20, 0.5) && near(y, 0, 29)) controller_left = 1
         if (near(x, 20, 0.5) && near(y, 0, 29)) controller_right = 1
         if (near(y, -30, 0.5) && near(x, 0, 19)) controller_front = 1
         if (near(y, 30, 0.5) && near(x, 0, 19)) controller_rear = 1
     }
 
-    # Both fore/aft ends of the underslung 4S 3000 mAh battery pack (42 x 136 x 24 mm at [0, 0, 6]).
-    if (near(x, 0, 21.2) && z >= 8 && z <= 28) {
+    # Both fore/aft ends of the underslung 4S 3000 mAh battery pack (42 x 136 x 24 mm at [0, 0, 7]).
+    if (near(x, 0, 21.2) && z >= 9 && z <= 29) {
         if (near(y, -68, 0.3)) pack_front = 1
         if (near(y, 68, 0.3)) pack_rear = 1
     }
 
-    # Both ends of the MTF-01P optical flow & LiDAR module in the -X ventral pocket (rotated 90 deg at [-39, 0, 27]).
-    if (near(x, -39, 10.6) && z >= 27 && z <= 44) {
+    # Continuous flat undercarriage at Z = 32 mm spanning the regular-hexagon hub flats (+/-57.16 mm)
+    # and the flat undersides of all six arms out to the motor pods.
+    if (near(z, 32, 0.15)) {
+        if (near(y, -57.16, 0.3) && near(x, 0, 22)) hex_flat_front = 1
+        if (near(y,  57.16, 0.3) && near(x, 0, 22)) hex_flat_rear = 1
+    }
+
+    # Both ends of the MTF-01P optical flow & LiDAR module flush in the -X hex belly ([-38.5, 0, 32]).
+    if (near(x, -38.5, 10.6) && z >= 32 && z <= 49) {
         if (near(y, -16.6, 0.3)) sensor_front = 1
         if (near(y, 16.6, 0.3)) sensor_rear = 1
     }
@@ -59,32 +66,32 @@ $1 == "vertex" {
         if (near(x, -15.25, 0.3) && near(y, 0, 14)) vtx_left = 1
         if (near(x, 15.25, 0.3) && near(y, 0, 14)) vtx_right = 1
     }
-    if (near(x, 0, 2.5) && near(y, 74, 2.5) && near(z, 65.5, 2.5)) {
+    if (near(x, 0, 2.5) && near(y, 75, 2.5) && near(z, 69.5, 2.5)) {
         vtx_ant_tip = 1
     }
 
-    # Front Walksnail Ascent Lite micro camera (14 x 12 x 15 mm at [0, -58, 39], lens front at Y = -73 mm).
-    if (near(z, 39, 6.2) && y >= -67 && y <= -57.5) {
+    # Front Walksnail Ascent Lite micro camera (14 x 12 x 15 mm at [0, -57, 41], lens front at Y = -72 mm).
+    if (near(z, 41, 6.2) && y >= -66 && y <= -56.5) {
         if (near(x, -7, 0.3)) camera_left = 1
         if (near(x, 7, 0.3)) camera_right = 1
     }
-    if (near(y, -73, 0.3) && near(x, 0, 6) && near(z, 39, 6)) {
+    if (near(y, -72, 0.3) && near(x, 0, 6) && near(z, 41, 6)) {
         camera_lens = 1
     }
 
-    # Level 2 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 47], rear I/O at Y = +44.5 mm).
-    if (z >= 47 && z <= 48.8) {
+    # Level 2 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 52], rear I/O at Y = +44.5 mm).
+    if (z >= 52 && z <= 53.8) {
         if (near(x, -28, 0.3) && near(y, 0, 40)) sbc_left = 1
         if (near(x, 28, 0.3) && near(y, 0, 40)) sbc_right = 1
         if (near(y, -42.5, 0.3) && near(x, 0, 26)) sbc_front = 1
     }
-    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 59 && z <= 64.5) {
+    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 64 && z <= 69.5) {
         sbc_rear_io = 1
     }
 
-    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 91..107 mm).
+    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 96..112 mm).
     puck_radius = sqrt(x * x + y * y)
-    if (z >= 103.5 && z <= 107.2 && puck_radius >= 27 && puck_radius <= 30.5) {
+    if (z >= 108.5 && z <= 112.2 && puck_radius >= 27 && puck_radius <= 30.5) {
         if (x < -10) puck_left = 1
         if (x > 10) puck_right = 1
         if (y < -10) puck_front = 1
@@ -95,21 +102,24 @@ $1 == "vertex" {
         dx = x - motor_r * direction_x[i]
         dy = y - motor_r * direction_y[i]
         m_radius = sqrt(dx * dx + dy * dy)
-        if (z >= 40 && z <= 61 && m_radius >= 10.25 && m_radius <= 10.55) {
+        if (near(z, 32, 0.15) && m_radius >= 10.5 && m_radius <= 11.3) {
+            arm_flat_pod[i] = 1
+        }
+        if (z >= 46 && z <= 67 && m_radius >= 10.25 && m_radius <= 10.55) {
             motor_vertices[i]++
         }
-        if (near(z, 49, 0.2) && m_radius >= 6 && m_radius <= 9.5) {
+        if (near(z, 55, 0.2) && m_radius >= 6 && m_radius <= 9.5) {
             motor_vent[i] = 1
         }
 
         dx = x - outer_r * direction_x[i]
         dy = y - outer_r * direction_y[i]
-        if (z >= 49.8 && z <= 52.2 && dx * dx + dy * dy <= 2.25) {
+        if (z >= 55.8 && z <= 58.2 && dx * dx + dy * dy <= 2.25) {
             outer_tip[i] = 1
         }
         dx = x - inner_r * direction_x[i]
         dy = y - inner_r * direction_y[i]
-        if (z >= 49.8 && z <= 52.2 && dx * dx + dy * dy <= 2.25) {
+        if (z >= 55.8 && z <= 58.2 && dx * dx + dy * dy <= 2.25) {
             inner_tip[i] = 1
         }
     }
@@ -128,6 +138,10 @@ END {
     }
     if (min_z < -0.05 || min_z > 0.05) {
         print "Expected the base at Z = 0 mm, found", min_z
+        failed = 1
+    }
+    if (!hex_flat_front || !hex_flat_rear) {
+        print "Expected the regular-hexagon central hub base flats at Z = 32 mm"
         failed = 1
     }
     if (!controller_left || !controller_right || !controller_front || !controller_rear) {
@@ -163,6 +177,10 @@ END {
         failed = 1
     }
     for (i = 0; i < 6; i++) {
+        if (!arm_flat_pod[i]) {
+            print "Expected a flat motor pod underside on Z = 32 mm at position", i + 1
+            failed = 1
+        }
         if (motor_vertices[i] < 6) {
             print "Expected a motor at position", i + 1
             failed = 1

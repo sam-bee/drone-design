@@ -3,37 +3,37 @@
     "name": "Motor · 1 of 6",
     "detail": "EMAX RS1606-3300KV · 15.8 g",
     "massG": 15.8,
-    "anchor": [168.89, -7.35, 43]
+    "anchor": [168.89, -7.35, 49]
   },
   {
     "name": "Flight controller",
     "detail": "Likely CUAV V5 Nano · 50 g",
     "massG": 50,
-    "anchor": [20, -10, 76.5]
+    "anchor": [20, -10, 81.5]
   },
   {
     "name": "Navigation puck",
     "detail": "Likely CUAV NEO V2 · 33 g",
     "massG": 33,
-    "anchor": [0, 0, 107]
+    "anchor": [0, 0, 112]
   },
   {
     "name": "Companion computer",
     "detail": "Radxa ROCK 5C · 48 g",
     "massG": 48,
-    "anchor": [29.5, -14, 53]
+    "anchor": [29.5, -14, 58]
   },
   {
     "name": "Battery pack",
     "detail": "4S 3000 mAh LiPo · 290 g",
     "massG": 290,
-    "anchor": [21, -40, 18]
+    "anchor": [21, -40, 19]
   },
   {
     "name": "Optical flow & LiDAR",
     "detail": "MicoAir MTF-01P · 8 g",
     "massG": 8,
-    "anchor": [-39, -16.6, 30]
+    "anchor": [-38.5, -16.6, 33]
   },
   {
     "name": "RC receiver",
@@ -45,12 +45,12 @@
     "name": "FPV camera",
     "detail": "Walksnail Ascent Lite · 2.5 g",
     "massG": 2.5,
-    "anchor": [0, -73, 39]
+    "anchor": [0, -72, 41]
   },
   {
     "name": "Digital VTX",
     "detail": "Walksnail Ascent Lite · 7 g",
     "massG": 7,
-    "anchor": [0, 74, 65.5]
+    "anchor": [0, 75, 69.5]
   }
 ]
