@@ -3,60 +3,60 @@
     "name": "Motor · 1 of 6",
     "detail": "EMAX RS1606-3300KV · 15.8 g",
     "massG": 15.8,
-    "anchor": [168.89, -7.35, 49]
+    "anchor": [168.89, -7.35, 35]
   },
   {
     "name": "Flight controller",
     "detail": "Likely CUAV V5 Nano · 50 g",
     "massG": 50,
-    "anchor": [4, -39, 53]
+    "anchor": [4, -39, 63.5]
   },
   {
     "name": "Navigation puck",
     "detail": "Likely CUAV NEO V2 · 33 g",
     "massG": 33,
-    "anchor": [0, 0, 89.5]
+    "anchor": [0, 0, 100.5]
   },
   {
     "name": "Power distribution & 5 V BEC",
     "detail": "Matek PDB-HEX · 12 g",
     "massG": 12,
-    "anchor": [20, 36, 44]
+    "anchor": [20, 36, 57.5]
   },
   {
     "name": "VTX 9 V BEC",
     "detail": "Micro 9 V / 3 A step-down · 2 g",
     "massG": 2,
-    "anchor": [34, 29, 39.5]
+    "anchor": [34, 29, 54.5]
   },
   {
     "name": "Battery pack",
     "detail": "Tattu 4S 1800 mAh 75C · 202 g",
     "massG": 202,
-    "anchor": [18, -32, 18.5]
+    "anchor": [0, 63, 41.5]
   },
   {
     "name": "Optical flow & LiDAR",
     "detail": "MicoAir MTF-01P · 8 g",
     "massG": 8,
-    "anchor": [-38.5, -16.6, 33]
+    "anchor": [-38.5, -16.6, 19]
   },
   {
     "name": "RC receiver",
     "detail": "FrSky R-XSR · 1.5 g",
     "massG": 1.5,
-    "anchor": [-28, 85.5, 44]
+    "anchor": [-28, 87, 59]
   },
   {
     "name": "FPV camera",
     "detail": "Walksnail Ascent Lite · 2.5 g",
     "massG": 2.5,
-    "anchor": [0, -72, 41]
+    "anchor": [0, -72, 68.5]
   },
   {
     "name": "Digital VTX",
     "detail": "Walksnail Ascent Lite · 7 g",
     "massG": 7,
-    "anchor": [0, 75, 71.5]
+    "anchor": [0, 75, 85]
   }
 ]

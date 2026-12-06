@@ -61,7 +61,7 @@ check(nearPoint(rotor, [50.8, 0, 1.1]), 'The rotor mesh should extend 50.8 mm (2
 for (const [index, [name, angle, direction]] of expected.entries()) {
   const entry = metadata.rotors[index]
   const radians = angle * Math.PI / 180
-  const pivot = [161.544 * Math.cos(radians), 161.544 * Math.sin(radians), 56]
+  const pivot = [161.544 * Math.cos(radians), 161.544 * Math.sin(radians), 42]
   check(entry.name === name && entry.angleDeg === angle && entry.direction === direction,
     `Unexpected rotor configuration at ${name}`)
   check(entry.mirrorY === (direction === 'CW'), `Unexpected blade orientation at ${name}`)

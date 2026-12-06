@@ -20,7 +20,7 @@ check(mass.airframe && typeof mass.airframe === 'object', 'Missing airframe prop
 near(mass.airframe.materialDensityGPerCm3, 1.29, 1e-4, 'airframe material density')
 near(mass.airframe.fillFraction, 0.5, 1e-4, 'airframe fill fraction')
 near(mass.airframe.effectiveDensityGPerCm3, 0.645, 1e-4, 'airframe effective density')
-check(mass.airframe.volumeCm3 > 140 && mass.airframe.volumeCm3 < 260,
+check(mass.airframe.volumeCm3 > 140 && mass.airframe.volumeCm3 < 320,
   `Unexpected airframe volume: ${mass.airframe.volumeCm3} cm^3`)
 near(mass.airframe.massG, mass.airframe.volumeCm3 * mass.airframe.effectiveDensityGPerCm3, 0.05,
   'airframe mass = volume * effective density')
