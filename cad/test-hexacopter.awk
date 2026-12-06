@@ -24,12 +24,13 @@ $1 == "vertex" {
     if (vertices == 0 || z < min_z) min_z = z
     vertices++
 
-    # Look for the four exterior edges of the flight controller on Level 3 (Z = 86.5..100.5 mm).
-    if (z >= 96.5 && z <= 100.7) {
-        if (near(x, -20, 0.5) && near(y, 0, 29)) controller_left = 1
-        if (near(x, 20, 0.5) && near(y, 0, 29)) controller_right = 1
-        if (near(y, -30, 0.5) && near(x, 0, 19)) controller_front = 1
-        if (near(y, 30, 0.5) && near(x, 0, 19)) controller_rear = 1
+    # Look for the four exterior edges of the CUAV V5 Nano rotated +90 deg CCW at [4, -20, 41.5]
+    # (60 mm along X: -26..+34, 40 mm along Y: -40..0, Z = 41.5..55.5 mm).
+    if (z >= 51.5 && z <= 55.7) {
+        if (near(x, -26, 0.5) && near(y, -20, 19)) controller_left = 1
+        if (near(x,  34, 0.5) && near(y, -20, 19)) controller_right = 1
+        if (near(y, -40, 0.5) && near(x,   4, 29)) controller_front = 1
+        if (near(y,   0, 0.5) && near(x,   4, 29)) controller_rear = 1
     }
 
     # Both fore/aft ends of the underslung Tattu 4S 1800 mAh 75C battery pack (36 x 106 x 25 mm at [0, 0, 6]).
@@ -51,30 +52,36 @@ $1 == "vertex" {
         if (near(y, 16.6, 0.3)) sensor_rear = 1
     }
 
-    # Level 1 taped-together 5 V UPS (Tattu 3S 450 mAh + Pololu D24V90F5 + Pololu 5398 at [0, -15, 38.5]).
-    if (z >= 40 && z <= 59) {
-        if (near(x, -22.5, 0.3) && near(y, -12.6, 12.2)) ups_left = 1
-        if (near(x,  22.5, 0.3) && near(y, -12.6, 12.2)) ups_right = 1
-        if (near(y, -32.6, 0.5) && near(x, 0, 16)) ups_front = 1
-        if (near(y,   2.6, 0.5) && near(x, 0, 16)) ups_rear = 1
+    # Central hub internal ceiling at Z = 70 mm (35 mm internal height above Z = 35 mm floor).
+    if (near(z, 70, 0.3) && sqrt(x * x + y * y) <= 59) {
+        hub_ceiling = 1
     }
 
-    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 45, 35]) and V-antenna tips.
-    if (near(y, 45, 5.7) && z >= 35 && z <= 40.6) {
+    # Matek PDB-HEX power distribution board (49 x 40 x 6 mm at [0, 22, 39]) and micro 9 V VTX BEC ([32.5, 22, 35]).
+    if (z >= 39 && z <= 40.8) {
+        if (near(x, -24.5, 0.4) && near(y, 22, 18)) pdb_left = 1
+        if (near(x,  24.5, 0.4) && near(y, 22, 18)) pdb_right = 1
+    }
+    if (z >= 35 && z <= 39.7 && near(x, 32.5, 6.2) && near(y, 22, 8.2)) {
+        vtx_bec_found = 1
+    }
+
+    # Rear FrSky R-XSR receiver body (16 x 11 x 5.4 mm at [0, 49, 35]) and V-antenna tips.
+    if (near(y, 49, 5.7) && z >= 35 && z <= 40.6) {
         if (near(x, -8, 0.3)) rx_left = 1
         if (near(x, 8, 0.3)) rx_right = 1
     }
-    if (near(y, 81.5, 1.5) && near(z, 44, 1.5)) {
+    if (near(y, 85.5, 1.5) && near(z, 44, 1.5)) {
         if (near(x, -28, 1.5)) rx_ant_right = 1
         if (near(x, 28, 1.5)) rx_ant_left = 1
     }
 
-    # Level 1 Walksnail Ascent Lite VTX board (30.5 x 30.5 x 3.5 mm at [0, 20, 38.5]) and rear 5.8 GHz antenna.
-    if (z >= 38.5 && z <= 40.3) {
-        if (near(x, -15.25, 0.3) && near(y, 20, 14)) vtx_left = 1
-        if (near(x, 15.25, 0.3) && near(y, 20, 14)) vtx_right = 1
+    # Walksnail Ascent Lite VTX board (30.5 x 30.5 x 3.5 mm at [0, 22, 51]) above the PDB and rear 5.8 GHz antenna.
+    if (z >= 51 && z <= 52.8) {
+        if (near(x, -15.25, 0.3) && near(y, 22, 14)) vtx_left = 1
+        if (near(x, 15.25, 0.3) && near(y, 22, 14)) vtx_right = 1
     }
-    if (near(x, 0, 2.5) && near(y, 75, 2.5) && near(z, 69.5, 2.5)) {
+    if (near(x, 0, 2.5) && near(y, 75, 2.5) && near(z, 71.5, 2.5)) {
         vtx_ant_tip = 1
     }
 
@@ -87,19 +94,9 @@ $1 == "vertex" {
         camera_lens = 1
     }
 
-    # Level 2 Radxa ROCK 5C companion computer (56 x 85 x 17.5 mm at [0, 0, 64], rear I/O at Y = +44.5 mm).
-    if (z >= 64 && z <= 65.8) {
-        if (near(x, -28, 0.3) && near(y, 0, 40)) sbc_left = 1
-        if (near(x, 28, 0.3) && near(y, 0, 40)) sbc_right = 1
-        if (near(y, -42.5, 0.3) && near(x, 0, 26)) sbc_front = 1
-    }
-    if (near(y, 44.5, 0.3) && near(x, 0, 26) && z >= 76 && z <= 81.5) {
-        sbc_rear_io = 1
-    }
-
-    # Points on all four sides of the top rim establish the navigation puck on Level 4 (Z = 108..124 mm).
+    # Points on all four sides of the top rim establish the navigation puck on the Z = 73.5 mm crown (Z = 73.5..89.5 mm).
     puck_radius = sqrt(x * x + y * y)
-    if (z >= 120.5 && z <= 124.2 && puck_radius >= 27 && puck_radius <= 30.5) {
+    if (z >= 86.0 && z <= 89.7 && puck_radius >= 27 && puck_radius <= 30.5) {
         if (x < -10) puck_left = 1
         if (x > 10) puck_right = 1
         if (y < -10) puck_front = 1
@@ -152,8 +149,12 @@ END {
         print "Expected the regular-hexagon central hub base flats at Z = 32 mm"
         failed = 1
     }
+    if (!hub_ceiling) {
+        print "Expected the central hub internal ceiling at Z = 70 mm (35 mm internal height)"
+        failed = 1
+    }
     if (!controller_left || !controller_right || !controller_front || !controller_rear) {
-        print "Expected the flight controller enclosure on Level 3"
+        print "Expected the rotated flight controller enclosure inside the central hub"
         failed = 1
     }
     if (!pack_front || !pack_rear) {
@@ -164,8 +165,8 @@ END {
         print "Expected the MTF-01P optical flow & LiDAR sensor in the -X ventral pocket"
         failed = 1
     }
-    if (!ups_left || !ups_right || !ups_front || !ups_rear) {
-        print "Expected the taped-together 5 V UPS on Level 1"
+    if (!pdb_left || !pdb_right || !vtx_bec_found) {
+        print "Expected the Matek PDB-HEX and micro 9 V VTX BEC inside the central hub"
         failed = 1
     }
     if (!rx_left || !rx_right || !rx_ant_left || !rx_ant_right) {
@@ -173,19 +174,15 @@ END {
         failed = 1
     }
     if (!vtx_left || !vtx_right || !vtx_ant_tip) {
-        print "Expected the Walksnail Ascent Lite VTX on Level 1 and 5.8 GHz rear antenna"
+        print "Expected the Walksnail Ascent Lite VTX above the PDB and 5.8 GHz rear antenna"
         failed = 1
     }
     if (!camera_left || !camera_right || !camera_lens) {
         print "Expected the Walksnail Ascent Lite micro FPV camera on the nose (-Y)"
         failed = 1
     }
-    if (!sbc_left || !sbc_right || !sbc_front || !sbc_rear_io) {
-        print "Expected the Radxa ROCK 5C companion computer on Level 2"
-        failed = 1
-    }
     if (!puck_left || !puck_right || !puck_front || !puck_rear) {
-        print "Expected the navigation puck on Level 4"
+        print "Expected the navigation puck on the Z = 73.5 mm hub crown"
         failed = 1
     }
     for (i = 0; i < 6; i++) {

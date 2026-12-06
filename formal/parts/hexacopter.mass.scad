@@ -18,12 +18,12 @@ if (export_part == "metadata") {
     echo("part\tfc\tFlight controller (CUAV V5 Nano)\t1\t50.0\tCUAV specification");
     echo("part\tpuck\tNavigation puck (CUAV NEO V2)\t1\t33.0\tCUAV specification");
     echo("part\tbattery\tBattery pack (Tattu 4S 1800 mAh 75C)\t1\t202.0\tTattu 4S 1800 mAh 75C specification (106x36x25 mm)");
-    echo("part\tups\t5 V UPS (Tattu 3S 450 mAh + Pololu 5398 + D24V90F5)\t1\t50.2\tTattu 3S 450 mAh 75C (42.0 g) + Pololu D24V90F5 (4.8 g) + Pololu 5398 (1.4 g) + ~2.0 g tape/leads");
+    echo("part\tpdb\tPower distribution & 5 V BEC (Matek PDB-HEX)\t1\t12.0\tMatek PDB-HEX specification (49x40x6 mm, 6-ESC pads, 264 A shunt, 5 V / 5 A BEC)");
+    echo("part\tbec\tVTX voltage regulator (Micro 9 V / 3 A BEC)\t1\t2.0\tProvisional compact 9 V step-down BEC (12x16x4.5 mm) for Walksnail Ascent Lite VTX on 4S");
     echo("part\tsensor\tOptical flow & LiDAR (MicoAir MTF-01P)\t1\t8.0\tMicoAir specification");
     echo("part\trx\tRC receiver (FrSky R-XSR)\t1\t1.5\tFrSky specification");
     echo("part\tvtx\tDigital VTX & antenna (Walksnail Ascent Lite)\t1\t7.0\tCaddx VTX board (6.0 g) plus estimated 5.8 GHz IPEX-1 antenna (~1.0 g)");
     echo("part\tcamera\tFPV camera (Walksnail Ascent Lite)\t1\t2.5\tEstimated share of ~9.5 g Walksnail Ascent Lite Kit (14x12x15 mm micro camera)");
-    echo("part\tsbc\tCompanion computer (Radxa ROCK 5C)\t1\t48.0\tProvisional bare-board estimate for 85x56 mm RK3588S2 SBC (excluding heatsink)");
 } else if (export_part == "airframe") {
     printed_airframe();
 } else if (export_part == "motors") {
@@ -42,13 +42,15 @@ if (export_part == "metadata") {
                 else
                     propeller();
 } else if (export_part == "fc") {
-    translate(fc_pos) flight_controller();
+    translate(fc_pos) rotate([0, 0, fc_yaw_deg]) flight_controller();
 } else if (export_part == "puck") {
     translate(puck_pos) navigation_puck();
 } else if (export_part == "battery") {
     translate(battery_pos) battery_pack();
-} else if (export_part == "ups") {
-    translate(ups_pos) ups_module();
+} else if (export_part == "pdb") {
+    translate(pdb_pos) pdb_hex();
+} else if (export_part == "bec") {
+    translate(bec_pos) vtx_bec();
 } else if (export_part == "sensor") {
     translate(sensor_pos) rotate([0, 0, 90]) optical_flow_lidar();
 } else if (export_part == "rx") {
@@ -57,6 +59,4 @@ if (export_part == "metadata") {
     translate(vtx_pos) walksnail_vtx();
 } else if (export_part == "camera") {
     translate(camera_pos) walksnail_camera();
-} else if (export_part == "sbc") {
-    translate(sbc_pos) rock_5c();
 }

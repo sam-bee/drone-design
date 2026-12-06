@@ -9,25 +9,25 @@
     "name": "Flight controller",
     "detail": "Likely CUAV V5 Nano · 50 g",
     "massG": 50,
-    "anchor": [20, -10, 93.5]
+    "anchor": [4, -39, 53]
   },
   {
     "name": "Navigation puck",
     "detail": "Likely CUAV NEO V2 · 33 g",
     "massG": 33,
-    "anchor": [0, 0, 124]
+    "anchor": [0, 0, 89.5]
   },
   {
-    "name": "Companion computer",
-    "detail": "Radxa ROCK 5C · 48 g",
-    "massG": 48,
-    "anchor": [29.5, -14, 70]
+    "name": "Power distribution & 5 V BEC",
+    "detail": "Matek PDB-HEX · 12 g",
+    "massG": 12,
+    "anchor": [20, 36, 44]
   },
   {
-    "name": "5 V UPS",
-    "detail": "Tattu 3S 450 mAh + Pololu 5398/D24V90F5 · 50.2 g",
-    "massG": 50.2,
-    "anchor": [14, -32, 56]
+    "name": "VTX 9 V BEC",
+    "detail": "Micro 9 V / 3 A step-down · 2 g",
+    "massG": 2,
+    "anchor": [34, 29, 39.5]
   },
   {
     "name": "Battery pack",
@@ -45,7 +45,7 @@
     "name": "RC receiver",
     "detail": "FrSky R-XSR · 1.5 g",
     "massG": 1.5,
-    "anchor": [-28, 81.5, 44]
+    "anchor": [-28, 85.5, 44]
   },
   {
     "name": "FPV camera",
@@ -57,6 +57,6 @@
     "name": "Digital VTX",
     "detail": "Walksnail Ascent Lite · 7 g",
     "massG": 7,
-    "anchor": [0, 75, 69.5]
+    "anchor": [0, 75, 71.5]
   }
 ]
