@@ -34,10 +34,14 @@ $1 == "vertex" {
     }
 
     # Both fore/aft ends of the internal Tattu 4S 1800 mAh 75C battery pack (36 x 106 x 25 mm at [0, 0, 22])
-    # inside its dedicated lower enclosure (Z = 21..48 mm).
+    # inside its dedicated lower enclosure (Z = 21..48 mm), plus the rear Velcro retaining cable tie.
     if (near(x, 0, 18.2) && z >= 24 && z <= 45) {
         if (near(y, -53, 0.3)) pack_front = 1
         if (near(y, 53, 0.3)) pack_rear = 1
+    }
+    if (near(y, 60.4, 0.9) && z >= 36.0 && z <= 46.4) {
+        if (near(x, -30, 5)) battery_strap_right = 1
+        if (near(x,  30, 5)) battery_strap_left = 1
     }
 
     # Protective 2 mm battery-enclosure roof / upper electronics floor at Z = 50 mm.
@@ -169,6 +173,10 @@ END {
     }
     if (!pack_front || !pack_rear) {
         print "Expected the internal Tattu 4S 1800 mAh 75C battery pack inside the lower battery enclosure"
+        failed = 1
+    }
+    if (!battery_strap_left || !battery_strap_right) {
+        print "Expected the rear Velcro cable tie retaining the battery across the adjacent rear pillars"
         failed = 1
     }
     if (!sensor_front || !sensor_rear) {

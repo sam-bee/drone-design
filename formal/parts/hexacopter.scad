@@ -80,6 +80,18 @@ module undercarriage_2d() {
     }
 }
 
+// Lateral through-pillar slots (2.7 x 12.0 mm, Z = 35.2..47.2 mm) piercing both rear corner pillars
+// and battery-enclosure side walls flush behind the battery tail (Y = 52.8..55.5 mm), cleanly above
+// the rear arm roots (<= 33.5 mm), for a 10 mm Velcro battery-retaining cable tie.
+module battery_strap_slots() {
+    for (side = [-1, 1])
+        translate([side * 30.0, 54.15, lower_deck_z + 20.2])
+            rotate([0, 90, 0])
+                hull()
+                    for (dz = [-4.65, 4.65])
+                        translate([dz, 0, 0]) cylinder(h = 26.0, d = 2.7, center = true, $fn = 14);
+}
+
 // Two-zone regular-hexagon reference hub rising from the continuous flat Z = 18 mm undercarriage:
 //   - Lower dedicated internal battery enclosure: 27 mm clear height (Z = 21..48 mm, rear +Y slide-in bay)
 //   - Protective 2 mm enclosure roof / electronics floor (Z = 48..50 mm)
@@ -133,6 +145,9 @@ module monocoque_core() {
         translate([0, 6.0, lower_deck_z + battery_bay_height / 2])
             cube([battery_bay_width, 120.0, battery_bay_height], center = true);
 
+        // Paired lateral slots through the adjacent rear pillars for a Velcro battery-retaining cable tie.
+        battery_strap_slots();
+
         // Flush ventral cutout in the flat hexagonal undercarriage for the downward MTF-01P (rotated 90 deg).
         translate([sensor_pos[0], sensor_pos[1], belly_z + 1.5])
             cube([21.6, 34.0, 5.0], center = true);
@@ -140,10 +155,13 @@ module monocoque_core() {
 
     // Dedicated internal battery enclosure: twin 2 mm side walls (inner 39 mm, outer 43 mm) from the
     // integrated front crash-stop wall (Y = -55 mm) to the rear +Y insertion mouth (Y = +57 mm),
-    // plus a 1 mm anti-slip floor liner pad seating the battery solidly on Z = 22 mm.
-    for (side = [-1, 1])
-        translate([side * (battery_bay_width / 2 + battery_wall_t / 2), 1.0, lower_deck_z + battery_bay_height / 2])
-            cube([battery_wall_t, 112.0, battery_bay_height + 1.0], center = true);
+    // slotted at the rear to match the adjacent pillar Velcro tie slots, plus a 1 mm anti-slip floor liner.
+    difference() {
+        for (side = [-1, 1])
+            translate([side * (battery_bay_width / 2 + battery_wall_t / 2), 1.0, lower_deck_z + battery_bay_height / 2])
+                cube([battery_wall_t, 112.0, battery_bay_height + 1.0], center = true);
+        battery_strap_slots();
+    }
     translate([0, 0, lower_deck_z + 0.4])
         cube([34.0, 88.0, 1.2], center = true);
 

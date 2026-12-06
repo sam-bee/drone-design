@@ -33,7 +33,7 @@
     "name": "Battery pack",
     "detail": "Tattu 4S 1800 mAh 75C · 202 g",
     "massG": 202,
-    "anchor": [0, 63, 41.5]
+    "anchor": [0, 60.5, 41.2]
   },
   {
     "name": "Optical flow & LiDAR",

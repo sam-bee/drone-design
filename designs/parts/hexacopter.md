@@ -21,7 +21,8 @@ This CAD model is a simplified digital representation of the first physical buil
     - `1.0 mm` anti-slip floor liner pad (`Z = 21.0..22.0 mm`, `34 × 88 mm`, clear of the folded end cuffs),
     - `25.0 mm` LiPo pack (`[0, 0, 22.0] mm`, `Z = 22.0..47.0 mm`, `1.5 mm` side play / `1.0 mm` front play),
     - `1.0 mm` top insertion clearance (`Z = 47.0..48.0 mm`),
-    - Rear 12 AWG power leads exit cleanly through the open `+Y` mouth to a keyed XT60 plug (`[0, +63, 36..47] mm`) kept below the `Z = 50 mm` electronics floor and `12 mm` below the FrSky R-XSR antennas above.
+    - Paired lateral through-pillar slots (`2.7 × 12.0 mm`, `Z = 35.2..47.2 mm`, `Y = +52.8..+55.5 mm`, cleanly above the `Z ≤ 33.5 mm` rear arm roots) pierce both laterally adjacent rear corner pillars and enclosure side walls so a standard `10 mm` Velcro cable tie (`Z = 36.2..46.2 mm`) feeds through both pillars flush against the battery tail (`Y = +53.0 mm`) and cinches across the rear mouth,
+    - Rear 12 AWG power leads exit cleanly below the Velcro strap to a keyed XT60 plug (`[0, +63.5, 24..34] mm`), keeping both the strap and the connector unobstructed for quick field swaps.
     - Four angled lower side vents (`Z = 25..44 mm`) provide battery airflow and visual inspection while keeping the `−X` corner pillar solid around the optical-flow clamp.
   - **Protective enclosure roof / upper electronics floor (`2.0 mm` thickness, `Z = 48.0..50.0 mm`):** continuous separator deck roofing the entire battery enclosure out to `Y = +57 mm` and supporting the upper electronics bay, with dedicated `−X` (`[−36, −20] mm`, MTF-01P SH1.0 UART cable) and `+X` (`[+34, +3] mm`, ESC/auxiliary harness) cable pass-through slots cleanly outside the battery enclosure side walls (`X = ±21.5 mm`).
   - **Upper single-level electronics bay (`31.0 mm` clear internal height, `Z = 50.0..81.0 mm`):** wide arched flat-face openings (`Z = 50..76 mm`) on all six faces give airflow, USB/SD access, ESC routing and antenna exits:
@@ -57,7 +58,7 @@ On a fixed-pitch hexacopter, the controller combines a total thrust request with
 
 **Navigation puck.** The circular unit and its manual suggest a CUAV NEO V2 GNSS receiver and compass. Seat the `60 mm` diameter, `16 mm` tall puck centrally on the `Z = 84.5 mm` hub crown (`[0, 0, 84.5] mm`, provisional) with its head mark pointing toward the nose (`−Y`). [CUAV NEO V2 specifications and dimensional drawing](https://doc.cuav.net/en/gnss/neo-series/neo-v2.html)
 
-**Battery.** A **Tattu 4S (14.8 V nominal) 1800 mAh 75C** LiPo pack measuring **`106 × 36 × 25 mm`** with a mass of **202.0 g** and an XT60 connector. House it internally inside its dedicated lower central-hub enclosure (`[0, 0, 22.0] mm`, provisional, resting on a `1.0 mm` anti-slip floor pad inside a `39 × 27 mm` rear-loading protective tunnel walled off from the electronics bay by `2.0 mm` side walls, a `~3.6–4.3 mm` front crash-stop wall, and a `2.0 mm` upper separator roof), with its 12 AWG leads and keyed XT60 plug exiting the rear (`+Y`) mouth (`[0, +63, 36..47] mm`) for field disconnect.
+**Battery.** A **Tattu 4S (14.8 V nominal) 1800 mAh 75C** LiPo pack measuring **`106 × 36 × 25 mm`** with a mass of **202.0 g** and an XT60 connector. House it internally inside its dedicated lower central-hub enclosure (`[0, 0, 22.0] mm`, provisional, resting on a `1.0 mm` anti-slip floor pad inside a `39 × 27 mm` rear-loading protective tunnel walled off from the electronics bay by `2.0 mm` side walls, a `~3.6–4.3 mm` front crash-stop wall, and a `2.0 mm` upper separator roof), retained by a `10 mm` Velcro cable tie threaded laterally through paired `2.7 × 12.0 mm` slots in the two adjacent rear corner pillars (`Z = 36.2..46.2 mm`, above the rear arm roots), with its 12 AWG leads and keyed XT60 plug exiting cleanly beneath the strap (`[0, +63.5, 24..34] mm`) for field disconnect.
 
 **Power distribution & regulation.** Representative first-build central power electronics (assuming six individual arm-mounted ESCs):
 - **Matek PDB-HEX** (`49.0 × 40.0 × 6.0 mm`, `12.0 g`, `30.5 × 30.5 mm` & `20 × 20 mm` M3 mounting) seated at `[0, +22, 52.5] mm` on `2.5 mm` M3 standoffs above the `Z = 50 mm` electronics floor, providing six ESC power pad pairs (140 A cont. / 264 A burst), an integrated 264 A current/voltage sensor, and a regulated **5 V / 5 A BEC** supplying the CUAV V5 Nano (and its 5 V peripherals: NEO V2, MTF-01P, R-XSR).
@@ -77,13 +78,13 @@ The centre of gravity is a fixed property of the assembled aircraft (independent
 
 ### 3D-printed airframe material (provisional)
 
-Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material estimate until James finalises materials and wall/infill parameters: neat PETG-CF density **1.29 g/cm³** at **50%** effective fill, giving an effective bulk density of **0.645 g/cm³** across the ~267.2 cm³ modelled reference shell volume (~172.3 g).
+Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material estimate until James finalises materials and wall/infill parameters: neat PETG-CF density **1.29 g/cm³** at **50%** effective fill, giving an effective bulk density of **0.645 g/cm³** across the ~266.2 cm³ modelled reference shell volume (~171.7 g).
 
 ### Component masses
 
 | Component | Qty | Unit mass (g) | Total mass (g) | Basis |
 | --- | ---: | ---: | ---: | --- |
-| 3D-printed reference airframe | 1 | ~172.3 | ~172.3 | Provisional: computed from CAD volume (~267.2 cm³) at 0.645 g/cm³ (PETG-CF, 50% fill) |
+| 3D-printed reference airframe | 1 | ~171.7 | ~171.7 | Provisional: computed from CAD volume (~266.2 cm³) at 0.645 g/cm³ (PETG-CF, 50% fill) |
 | Motors (EMAX RS1606-3300KV) | 6 | 15.8 | 94.8 | EMAX specification, excluding wires ([motor inventory](../../docs/hardware/motors.md)) |
 | Propellers (101.6 mm / 4 in 2-blade) | 6 | 2.0 | 12.0 | Provisional estimate for 4-inch polycarbonate propellers with M5 nut |
 | Flight controller (CUAV V5 Nano) | 1 | 50.0 | 50.0 | [CUAV V5 Nano specification](https://doc.cuav.net/en/controller/v5-nano/v5-nano.html) |
@@ -96,4 +97,4 @@ Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material esti
 | Digital VTX & antenna (Walksnail Ascent Lite) | 1 | 7.0 | 7.0 | Caddx VTX board (6.0 g) + provisional 5.8 GHz IPEX-1 antenna (~1.0 g) above PDB |
 | FPV camera (Walksnail Ascent Lite) | 1 | 2.5 | 2.5 | Provisional share of ~9.5 g Walksnail Ascent Lite Kit (`14 × 12 × 15 mm` nose camera) |
 
-Six arm-mounted ESCs, wiring harness and fasteners are not yet modelled and are omitted from this subtotal (~597.1 g, ~5.86 N). Housing the 202 g Tattu 4S battery inside its lower central-hub enclosure (`60.0 mm` total hub internal height) keeps the assembled centre of gravity within 1.0 mm of the XY origin and virtually coplanar with the `Z = 42.0 mm` propeller disc (`[−0.1, −1.0, 42.5] mm`).
+Six arm-mounted ESCs, wiring harness and fasteners are not yet modelled and are omitted from this subtotal (~596.5 g, ~5.85 N). Housing the 202 g Tattu 4S battery inside its lower central-hub enclosure (`60.0 mm` total hub internal height) keeps the assembled centre of gravity within 0.6 mm of the XY origin and virtually coplanar with the `Z = 42.0 mm` propeller disc (`[−0.1, −0.6, 42.5] mm`).
