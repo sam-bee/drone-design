@@ -73,6 +73,8 @@ async function start() {
   const [updateComponentLabels, weightOverlay] = await Promise.all([
     setupComponentLabels(
       camera,
+      model,
+      radius,
       element('component-labels'),
       element<HTMLInputElement>('label-components'),
       element('label-components-option'),

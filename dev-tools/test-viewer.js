@@ -1,9 +1,13 @@
 async page => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.evaluate(() => localStorage.removeItem('design-bench-theme'));
-  // Supply a visible anchor on the default model to exercise the optional Component names overlay.
+  // Supply one visible top anchor and one underside anchor occluded from the default view
+  // to exercise the optional Component names overlay and line-of-sight occlusion.
   await page.route('**/compiled/model.labels.json', route => route.fulfill({
-    json: [{ name: 'Test component', detail: 'Label fixture', anchor: [0, 0, 20] }]
+    json: [
+      { name: 'Test component', detail: 'Visible fixture', anchor: [0, 0, 105] },
+      { name: 'Underside component', detail: 'Occluded fixture', anchor: [0, 0, 16] }
+    ]
   }));
   // Keep /ws silent so a live playing simulator does not saturate software WebGL during screenshots.
   await page.routeWebSocket('**/ws', () => {});
@@ -14,6 +18,7 @@ async page => {
   const componentLabels = page.getByRole('checkbox', { name: 'Component names' });
   const weightToggle = page.getByRole('checkbox', { name: 'Weight' });
   const callout = page.getByText('Test component', { exact: true });
+  const undersideCallout = page.getByText('Underside component', { exact: true });
   const weightCallout = page.locator('#weight-label');
   const canvas = page.locator('canvas');
   const viewportImage = () => canvas.screenshot({
@@ -32,8 +37,24 @@ async page => {
 
   await componentLabels.check();
   await callout.waitFor();
+  check(await undersideCallout.isHidden(), 'Occluded underside component should stay hidden from the default angle');
   check(await theme.getAttribute('aria-pressed') === 'false', 'Expected the light system theme');
   const lightImage = await viewportImage();
+
+  // Orbiting beneath the model hides the top anchor behind the body and reveals the underside anchor.
+  const box = await canvas.boundingBox();
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx, cy - 260, { steps: 12 });
+  await page.mouse.up();
+  await undersideCallout.waitFor({ state: 'visible' });
+  check(await callout.isHidden(), 'Top component should hide when occluded from below');
+
+  await page.getByRole('button', { name: 'Default angle' }).click();
+  await callout.waitFor({ state: 'visible' });
+  check(await undersideCallout.isHidden(), 'Default angle should hide the underside component again');
 
   // Toggling Weight draws the downward CG weight arrow and shows the weight in newtons.
   await weightToggle.check();

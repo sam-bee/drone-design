@@ -3,7 +3,7 @@
     "name": "Motor · 1 of 6",
     "detail": "EMAX RS1606-3300KV · 15.8 g",
     "massG": 15.8,
-    "anchor": [168.89, -7.35, 35]
+    "anchor": [171.94, 0, 34.5]
   },
   {
     "name": "Flight controller",
@@ -39,7 +39,7 @@
     "name": "Optical flow & LiDAR",
     "detail": "MicoAir MTF-01P · 8 g",
     "massG": 8,
-    "anchor": [-38.5, -16.6, 19]
+    "anchor": [-38.5, 0, 18]
   },
   {
     "name": "RC receiver",

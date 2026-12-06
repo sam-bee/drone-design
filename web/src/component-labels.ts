@@ -1,4 +1,5 @@
-import { PerspectiveCamera, Vector3 } from 'three'
+import { Object3D, PerspectiveCamera, Vector3 } from 'three'
+import { createOccluder } from './occlusion'
 
 type ComponentLabel = { name: string; detail: string; anchor: [number, number, number] }
 
@@ -43,6 +44,8 @@ function createCallout(label: ComponentLabel, layer: HTMLElement, lines: SVGSVGE
 
 export async function setupComponentLabels(
   camera: PerspectiveCamera,
+  model: Object3D,
+  radius: number,
   layer: HTMLElement,
   checkbox: HTMLInputElement,
   option: HTMLElement,
@@ -51,7 +54,19 @@ export async function setupComponentLabels(
   const lines = document.createElementNS(svgNamespace, 'svg')
   lines.setAttribute('aria-hidden', 'true')
   layer.append(lines)
+  const occluder = createOccluder(model)
+  const probeTarget = new Vector3()
+  const surfaceBias = radius * 0.015
   let callouts: ReturnType<typeof createCallout>[] = []
+
+  function isLineOfSightClear(anchor: Vector3) {
+    probeTarget.subVectors(anchor, camera.position)
+    const distance = probeTarget.length()
+    const bias = Math.min(surfaceBias, distance * 0.1)
+    if (distance <= bias) return true
+    probeTarget.multiplyScalar((distance - bias) / distance).add(camera.position)
+    return !occluder.isOccluded(camera.position, probeTarget)
+  }
 
   function update() {
     if (layer.hidden) return
@@ -61,7 +76,8 @@ export async function setupComponentLabels(
 
     const visible = callouts.filter(({ anchor, point, card, leader }) => {
       point.copy(anchor).project(camera)
-      const inView = Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1
+      const inView = Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1 &&
+        isLineOfSightClear(anchor)
       card.hidden = !inView
       leader.style.display = inView ? '' : 'none'
       point.x = (1 + point.x) * width / 2
@@ -73,10 +89,16 @@ export async function setupComponentLabels(
     const across = compact ? 'y' : 'x'
     const along = compact ? 'x' : 'y'
     visible.sort((a, b) => a.point[across] - b.point[across])
-    const split = Math.ceil(visible.length / 2)
-    const groups = [visible.slice(0, split), visible.slice(split)]
+    let groups: (typeof visible)[]
+    if (visible.length === 1 && visible[0].point[across] > (compact ? height : width) / 2) {
+      groups = [[], visible]
+    } else {
+      const split = Math.ceil(visible.length / 2)
+      groups = [visible.slice(0, split), visible.slice(split)]
+    }
+    const maxGroup = Math.max(1, groups[0].length, groups[1].length)
     const inset = compact ? 8 : Math.max(16, (width - 1100) / 2)
-    const cardWidth = compact ? Math.min(170, (width - 16) / Math.max(1, split) - 8) : 174
+    const cardWidth = compact ? Math.min(170, (width - 16) / maxGroup - 8) : 174
 
     groups.forEach((group, side) => {
       group.sort((a, b) => a.point[along] - b.point[along])
