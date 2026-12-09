@@ -94,3 +94,11 @@ Retain **carbon-fibre reinforced PETG (PETG-CF)** as a placeholder material esti
 | Companion computer (Radxa ROCK 5C) | 1 | 48.0 | 48.0 | Provisional bare-board estimate for `85 × 56 mm` RK3588S2 SBC on Level 2 (excluding heatsink) |
 
 ESCs, power distribution, wiring harness, heatsink, and fasteners are not yet modelled and are omitted from this subtotal (~650.9 g, ~6.39 N). Slinging the 202 g Tattu 4S battery beneath the continuous flat hexagonal undercarriage and placing the 50.2 g 5 V UPS forward-centre on Level 1 keeps the assembled centre of gravity low and within 0.5 mm of the XY origin (`[−0.4, +0.3, 48.6] mm`).
+
+### Inertia tensor, ground contact and rotor propulsion
+
+The assembled 3×3 inertia tensor about the centre of gravity is integrated directly from the closed component meshes using exact tetrahedral moments and shifted to the assembled centre of gravity via the parallel-axis theorem (yielding $I_{xx} \approx 2.68 \times 10^{-3}$, $I_{yy} \approx 2.45 \times 10^{-3}$, $I_{zz} \approx 3.99 \times 10^{-3}\ \text{kg}\cdot\text{m}^2$, with off-diagonal products of inertia below $2 \times 10^{-5}\ \text{kg}\cdot\text{m}^2$ in CAD coordinates). The pitch inertia $I_{xx}$ slightly exceeds roll inertia $I_{yy}$ because the underslung 4S battery, Radxa ROCK 5C and CUAV V5 Nano are oriented fore-aft along `Y`.
+
+Ground contact uses points derived from the CAD dimensions: the six integrated landing-foot pads on `Z = 0 mm` (`r = 78 mm` at 60° intervals, enclosing the resting centre of gravity), plus protective points at the four underslung battery bottom corners (`Z = 6 mm`), the six flat motor pod undersides (`Z = 32 mm`), the six motor shaft tips (`Z = 66.1 mm`) and the top of the navigation puck crown (`Z = 124 mm`).
+
+Each 4-inch (`101.6 mm`) rotor uses a sea-level ($\rho = 1.225\ \text{kg/m}^3$) quadratic propulsion model, $T = k_T \omega^2$ upward along body `+Z` and reaction torque $Q = -d \cdot k_Q \omega^2$ about body `+Z` ($d = +1$ for anticlockwise rotors, $-1$ for clockwise rotors), with provisional static coefficients $C_T = 0.10$ and $C_P = 0.045$ ($k_T \approx 3.31 \times 10^{-7}\ \text{N/(rad/s)}^2$, $k_Q \approx 2.41 \times 10^{-9}\ \text{N}\cdot\text{m/(rad/s)}^2$, hover speed $\approx 17{,}130\ \text{RPM}$ per rotor).

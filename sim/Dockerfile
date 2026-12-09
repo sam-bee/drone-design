@@ -4,22 +4,22 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /src
-COPY rotor_kernel.cuh rotor_kernel.cu state.hpp ws_server.hpp ws_server.cpp main.cpp test_rotor_kernel.cu ./
+COPY physics_kernel.cuh physics_kernel.cu state.hpp ws_server.hpp ws_server.cpp main.cpp test_physics_engine.cu ./
 
 RUN nvcc -O2 -std=c++20 \
         -gencode=arch=compute_89,code=sm_89 \
         -gencode=arch=compute_120,code=sm_120 \
-        -c rotor_kernel.cu -o rotor_kernel.o \
+        -c physics_kernel.cu -o physics_kernel.o \
     && g++ -O2 -std=c++20 -Wall -Wextra -c ws_server.cpp -o ws_server.o \
     && g++ -O2 -std=c++20 -Wall -Wextra -c main.cpp -o main.o \
     && nvcc -O2 -std=c++20 \
         -gencode=arch=compute_89,code=sm_89 \
         -gencode=arch=compute_120,code=sm_120 \
-        rotor_kernel.o ws_server.o main.o -o /usr/local/bin/drone-sim -lpthread \
+        physics_kernel.o ws_server.o main.o -o /usr/local/bin/drone-sim -lpthread \
     && nvcc -O2 -std=c++20 \
         -gencode=arch=compute_89,code=sm_89 \
         -gencode=arch=compute_120,code=sm_120 \
-        rotor_kernel.o test_rotor_kernel.cu -o /usr/local/bin/test-rotor-kernel
+        physics_kernel.o test_physics_engine.cu -o /usr/local/bin/test-physics-engine -lpthread
 
 FROM nvidia/cuda:12.8.0-runtime-ubuntu24.04
 RUN apt-get update \
@@ -27,6 +27,6 @@ RUN apt-get update \
         cuda-nsight-compute-12-8 \
         cuda-nsight-systems-12-8 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /usr/local/bin/drone-sim /usr/local/bin/test-rotor-kernel /usr/local/bin/
+COPY --from=build /usr/local/bin/drone-sim /usr/local/bin/test-physics-engine /usr/local/bin/
 EXPOSE 8091
 CMD ["/usr/local/bin/drone-sim"]
